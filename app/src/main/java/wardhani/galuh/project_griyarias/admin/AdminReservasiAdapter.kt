@@ -10,7 +10,8 @@ import wardhani.galuh.project_griyarias.databinding.ItemAdminReservasiBinding
 
 class AdminReservasiAdapter(
     private var listReservasi: List<Reservasi>,
-    private val onStatusChanged: (Long, String) -> Unit
+    private val onStatusChanged: (String, String) -> Unit,
+    private val onGenerateQrClick: (Reservasi) -> Unit
 ) : RecyclerView.Adapter<AdminReservasiAdapter.ViewHolder>() {
 
     class ViewHolder(val binding: ItemAdminReservasiBinding) :
@@ -27,15 +28,28 @@ class AdminReservasiAdapter(
         val item = listReservasi[position]
 
         with(holder.binding) {
-            tvKodeReservasi.text = item.kodeReservasi ?: "RSV-UNKNOWN"
-            tvTanggalAcara.text = "Tanggal: ${item.tanggalAcara ?: "-"}"
+            val kodeTampil = item.kodeReservasi?.ifBlank { null }
+                ?: "RSV-${item.documentId.take(6).uppercase()}"
+            tvKodeReservasi.text = kodeTampil
+
+            tvBadgeQrAdmin.visibility = if (item.qrGenerated) View.VISIBLE else View.GONE
+
+            val jamText = if (!item.jamMulai.isNullOrBlank()) " (${item.jamMulai} WIB)" else ""
+            tvTanggalAcara.text = "Tanggal: ${item.tanggalAcara ?: "-"}$jamText"
             tvLokasi.text = "Lokasi: ${item.lokasi ?: "-"}"
-            tvDetailAcara.text = item.detailAcara ?: "-"
+
+            val detailParts = buildList {
+                if (!item.paketLayanan.isNullOrBlank()) add("Paket: ${item.paketLayanan}")
+                if (!item.namaClient.isNullOrBlank()) add("Pemesan: ${item.namaClient}")
+                if (!item.nomorHp.isNullOrBlank()) add("HP: ${item.nomorHp}")
+                if (!item.sesiWaktu.isNullOrBlank()) add("Sesi: ${item.sesiWaktu}")
+                if (!item.catatan.isNullOrBlank()) add("Catatan: ${item.catatan}")
+            }
+            tvDetailAcara.text = if (detailParts.isNotEmpty()) detailParts.joinToString("\n") else "-"
 
             val status = item.statusReservasi ?: "Pending"
             tvStatus.text = "Status: $status"
 
-            // 1. Tampilkan tombol aksi jika status Pending atau Menunggu Konfirmasi Admin
             if (status.equals("Pending", ignoreCase = true) ||
                 status.equals("Menunggu Konfirmasi Admin", ignoreCase = true)
             ) {
@@ -44,7 +58,6 @@ class AdminReservasiAdapter(
                 layoutAksiAdmin.visibility = View.GONE
             }
 
-            // 2. Tampilkan bukti transfer menggunakan Glide
             val urlBukti = item.buktiTransfer
             if (!urlBukti.isNullOrEmpty()) {
                 imgBuktiTransferAdmin.visibility = View.VISIBLE
@@ -56,11 +69,25 @@ class AdminReservasiAdapter(
             }
 
             btnSetujui.setOnClickListener {
-                onStatusChanged(item.idReservasi ?: 0, "Diterima")
+                if (item.documentId.isNotEmpty()) {
+                    onStatusChanged(item.documentId, "Diterima")
+                }
             }
 
             btnTolak.setOnClickListener {
-                onStatusChanged(item.idReservasi ?: 0, "Ditolak")
+                if (item.documentId.isNotEmpty()) {
+                    onStatusChanged(item.documentId, "Ditolak")
+                }
+            }
+
+            btnGenerateQrAdmin.text = if (item.qrGenerated) {
+                "Edit & Generate Ulang QR Code"
+            } else {
+                "Generate QR Code"
+            }
+
+            btnGenerateQrAdmin.setOnClickListener {
+                onGenerateQrClick(item)
             }
         }
     }

@@ -4,16 +4,21 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import kotlinx.coroutines.launch
-import wardhani.galuh.project_griyarias.data.RetrofitClient
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import wardhani.galuh.project_griyarias.data.Reservasi
 import wardhani.galuh.project_griyarias.databinding.ActivityRiwayatReservasiBinding
 
 class RiwayatReservasiActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityRiwayatReservasiBinding
     private lateinit var adapter: RiwayatReservasiAdapter
+
+    private val db = FirebaseFirestore.getInstance()
+    private val auth = FirebaseAuth.getInstance()
+    private var firestoreListener: ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,7 +29,7 @@ class RiwayatReservasiActivity : AppCompatActivity() {
         binding.toolbarRiwayat.setNavigationOnClickListener { finish() }
 
         setupRecyclerView()
-        loadRiwayatReservasi()
+        listenRiwayatReservasi()
     }
 
     private fun setupRecyclerView() {
@@ -33,26 +38,42 @@ class RiwayatReservasiActivity : AppCompatActivity() {
         binding.rvRiwayatReservasi.adapter = adapter
     }
 
-    private fun loadRiwayatReservasi() {
+    private fun listenRiwayatReservasi() {
         binding.pbRiwayat.visibility = View.VISIBLE
 
-        lifecycleScope.launch {
-            try {
-                val response = RetrofitClient.api.getReservasi()
-                binding.pbRiwayat.visibility = View.GONE
+        val currentUid = auth.currentUser?.uid
+        val query = if (!currentUid.isNullOrEmpty()) {
+            db.collection("reservasi").whereEqualTo("user_id", currentUid)
+        } else {
+            db.collection("reservasi")
+        }
 
-                val dataList = response.data
-                if (response.success && !dataList.isNullOrEmpty()) {
-                    binding.tvEmptyState.visibility = View.GONE
-                    adapter.updateData(dataList)
-                } else {
-                    binding.tvEmptyState.visibility = View.VISIBLE
-                }
-            } catch (e: Exception) {
-                binding.pbRiwayat.visibility = View.GONE
+        firestoreListener = query.addSnapshotListener { snapshots, error ->
+            binding.pbRiwayat.visibility = View.GONE
+
+            if (error != null) {
                 binding.tvEmptyState.visibility = View.VISIBLE
-                Toast.makeText(this@RiwayatReservasiActivity, "Gagal memuat: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Gagal memuat riwayat: ${error.message}", Toast.LENGTH_SHORT).show()
+                return@addSnapshotListener
+            }
+
+            val listData = snapshots?.documents
+                ?.map { Reservasi.fromDocument(it) }
+                ?.sortedByDescending { it.createdAt ?: 0L }
+                ?: emptyList()
+
+            if (listData.isNotEmpty()) {
+                binding.tvEmptyState.visibility = View.GONE
+                adapter.updateData(listData)
+            } else {
+                binding.tvEmptyState.visibility = View.VISIBLE
+                adapter.updateData(emptyList())
             }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        firestoreListener?.remove()
     }
 }

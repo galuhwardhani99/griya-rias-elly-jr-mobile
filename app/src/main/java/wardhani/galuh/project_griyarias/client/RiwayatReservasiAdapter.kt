@@ -1,11 +1,21 @@
 package wardhani.galuh.project_griyarias.client
 
+import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
 import android.graphics.Color
+import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import wardhani.galuh.project_griyarias.data.Reservasi
 import wardhani.galuh.project_griyarias.databinding.ItemRiwayatReservasiBinding
+import wardhani.galuh.project_griyarias.util.QrCodeHelper
 
 class RiwayatReservasiAdapter(
     private var listReservasi: List<Reservasi>
@@ -24,20 +34,96 @@ class RiwayatReservasiAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = listReservasi[position]
         with(holder.binding) {
-            tvKodeReservasi.text = item.kodeReservasi ?: "RSV-UNKNOWN"
-            tvTanggalAcara.text = "Tanggal Acara: ${item.tanggalAcara ?: "-"}"
+            tvPaketLayanan.text = item.paketLayanan?.ifBlank { "Paket Tidak Diketahui" }
+                ?: "Paket Tidak Diketahui"
+            tvNamaClient.text = "Pemesan: ${item.namaClient ?: "-"}"
+            tvNomorHp.text = "No HP: ${item.nomorHp ?: "-"}"
+
+            val jamText = if (!item.jamMulai.isNullOrBlank()) " (${item.jamMulai} WIB)" else ""
+            tvTanggalAcara.text = "Tanggal: ${item.tanggalAcara ?: "-"}$jamText"
             tvLokasi.text = "Lokasi: ${item.lokasi ?: "-"}"
-            tvDetailAcara.text = item.detailAcara ?: "-"
+
+            val sesiText = if (!item.sesiWaktu.isNullOrBlank()) "Sesi: ${item.sesiWaktu}\n" else ""
+            val catatanText = if (!item.catatan.isNullOrBlank()) item.catatan else "Tidak ada catatan"
+            tvCatatan.text = "${sesiText}Catatan: $catatanText"
 
             val status = item.statusReservasi ?: "Pending"
             tvStatusReservasi.text = status
 
             when (status.lowercase()) {
-                "diterima", "disetujui" -> tvStatusReservasi.setBackgroundColor(Color.parseColor("#4CAF50"))
-                "ditolak" -> tvStatusReservasi.setBackgroundColor(Color.parseColor("#F44336"))
-                else -> tvStatusReservasi.setBackgroundColor(Color.parseColor("#FF9800"))
+                "diterima", "disetujui", "success" ->
+                    tvStatusReservasi.setBackgroundColor(Color.parseColor("#4CAF50"))
+                "ditolak", "failed" ->
+                    tvStatusReservasi.setBackgroundColor(Color.parseColor("#F44336"))
+                else ->
+                    tvStatusReservasi.setBackgroundColor(Color.parseColor("#FF9800"))
+            }
+
+            if (item.qrGenerated && !item.qrPayload.isNullOrBlank()) {
+                tvInfoQrClient.visibility = View.GONE
+                btnUnduhQrClient.visibility = View.VISIBLE
+                btnUnduhQrClient.setOnClickListener {
+                    tampilkanDialogQr(holder.itemView.context, item)
+                }
+            } else {
+                tvInfoQrClient.visibility = View.VISIBLE
+                btnUnduhQrClient.visibility = View.GONE
             }
         }
+    }
+
+    private fun tampilkanDialogQr(context: Context, item: Reservasi) {
+        val payload = QrCodeHelper.buildPayloadFromReservasi(item)
+        val qrBitmap = QrCodeHelper.generateQrBitmap(payload, 720)
+        if (qrBitmap == null) {
+            Toast.makeText(context, "Gagal memuat gambar QR Code", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val kode = item.kodeReservasi?.ifBlank { null }
+            ?: "RSV-${item.documentId.take(6).uppercase()}"
+
+        val container = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(48, 36, 48, 16)
+        }
+
+        val tvKode = TextView(context).apply {
+            text = "Kode: $kode\n${item.paketLayanan ?: ""}"
+            gravity = Gravity.CENTER
+            textSize = 15f
+            setTextColor(Color.BLACK)
+        }
+
+        val imageView = ImageView(context).apply {
+            setImageBitmap(qrBitmap)
+            layoutParams = LinearLayout.LayoutParams(620, 620).apply {
+                topMargin = 24
+                bottomMargin = 16
+            }
+        }
+
+        container.addView(tvKode)
+        container.addView(imageView)
+
+        AlertDialog.Builder(context)
+            .setTitle("QR Code Reservasi")
+            .setView(container)
+            .setPositiveButton("Unduh QR Code") { _, _ ->
+                val saved = QrCodeHelper.saveBitmapToGallery(context, qrBitmap, "QR_$kode")
+                Toast.makeText(
+                    context,
+                    if (saved) "QR Code berhasil diunduh ke Galeri (Pictures/GriyaRias)"
+                    else "Gagal mengunduh QR Code",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            .setNeutralButton("Scan QR") { _, _ ->
+                context.startActivity(Intent(context, ScanQrReservasiActivity::class.java))
+            }
+            .setNegativeButton("Tutup", null)
+            .show()
     }
 
     override fun getItemCount(): Int = listReservasi.size

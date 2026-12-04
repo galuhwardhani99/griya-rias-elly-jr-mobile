@@ -89,10 +89,11 @@ class KatalogPaketActivity : AppCompatActivity() {
                 val response = RetrofitClient.api.getPakets()
                 binding.pbKatalog.visibility = View.GONE
 
-                if (response.success && response.data.isNotEmpty()) {
+                val daftarPaket = response.listPaket
+                if (response.success && daftarPaket.isNotEmpty()) {
                     binding.tvEmptyKatalog.visibility = View.GONE
 
-                    listPaketFull = response.data
+                    listPaketFull = daftarPaket
                     adapter.updateData(listPaketFull)
 
                     val searchSuggestions = listPaketFull.map { it.namaPaket }.distinct()

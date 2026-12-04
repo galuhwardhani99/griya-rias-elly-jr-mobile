@@ -4,6 +4,9 @@
     package="wardhani.galuh.project_griyarias">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -90,9 +93,28 @@
         <activity
             android:name=".client.KatalogPaketActivity"
             android:exported="false" />
+
         <activity
             android:name=".client.PembayaranActivity"
             android:exported="false" />
+        <activity
+            android:name=".admin.AdminGenerateQrActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".client.ScanQrReservasiActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="portrait"
+            tools:replace="screenOrientation" />
+
+        <!-- Chatbot Gemini AI Activity -->
+        <activity
+            android:name=".client.ChatbotActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
     </application>
 

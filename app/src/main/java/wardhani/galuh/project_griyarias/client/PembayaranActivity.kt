@@ -14,14 +14,13 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import io.github.jan.supabase.storage.storage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import retrofit2.HttpException
 import wardhani.galuh.project_griyarias.R
-import wardhani.galuh.project_griyarias.data.RetrofitClient
 import wardhani.galuh.project_griyarias.data.SupabaseClient
 import java.io.ByteArrayOutputStream
 import java.util.UUID
@@ -35,10 +34,13 @@ class PembayaranActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
 
     private var imageBytes: ByteArray? = null
-    private var idReservasi: Long = 0
-    private val db = FirebaseFirestore.getInstance()
+    private var documentId: String = ""
+    private var kodeReservasi: String = ""
+    private var idReservasi: Long = 0L
 
-    // Launcher untuk Galeri
+    private val db = FirebaseFirestore.getInstance()
+    private val auth = FirebaseAuth.getInstance()
+
     private val selectImageLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
@@ -53,7 +55,6 @@ class PembayaranActivity : AppCompatActivity() {
         }
     }
 
-    // Launcher untuk Kamera (diperbaiki agar bebas dari warning deprecated)
     private val cameraLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -82,8 +83,9 @@ class PembayaranActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_pembayaran)
 
-        // 1. Ambil ID Reservasi dari Intent
-        idReservasi = intent.getLongExtra("ID_RESERVASI", 0)
+        documentId = intent.getStringExtra("DOCUMENT_ID") ?: ""
+        kodeReservasi = intent.getStringExtra("KODE_RESERVASI") ?: ""
+        idReservasi = intent.getLongExtra("ID_RESERVASI", 0L)
 
         imgBuktiPreview = findViewById(R.id.imgBuktiPreview)
         btnPilihBukti = findViewById(R.id.btnPilihBukti)
@@ -121,75 +123,121 @@ class PembayaranActivity : AppCompatActivity() {
 
         lifecycleScope.launch(Dispatchers.IO) {
             try {
-                // Fallback: Jika ID Reservasi bernilai 0, ambil ID reservasi terbaru dari API
-                if (idReservasi == 0L) {
-                    val latestList = RetrofitClient.api.getReservasi()
-                    if (latestList.success && latestList.data.isNotEmpty()) {
-                        idReservasi = latestList.data.first().idReservasi ?: 0L
-                    }
-                }
-
-                if (idReservasi == 0L) {
-                    withContext(Dispatchers.Main) {
-                        progressBar.visibility = View.GONE
-                        btnKirimBukti.isEnabled = true
-                        Toast.makeText(this@PembayaranActivity, "Error: Data reservasi tidak ditemukan di database!", Toast.LENGTH_LONG).show()
-                    }
-                    return@launch
-                }
-
-                // 1. Upload foto ke Supabase Storage
+                // 1. Upload foto bukti transfer ke Supabase Storage
                 val fileName = "bukti_${System.currentTimeMillis()}_${UUID.randomUUID()}.jpg"
                 val bucket = SupabaseClient.client.storage.from("bukti_pembayaran")
 
                 bucket.upload(fileName, bytes)
                 val imageUrl = bucket.publicUrl(fileName)
 
-                // 2. Update status reservasi di API MySQL / Laravel
-                val body = mapOf(
-                    "status_reservasi" to "Menunggu Konfirmasi Admin",
-                    "bukti_transfer" to imageUrl
-                )
-                val response = RetrofitClient.api.updateStatusReservasi(idReservasi, body)
-
-                // 3. Simpan log pembayaran ke Firestore
-                val paymentLog = hashMapOf(
-                    "id_reservasi" to idReservasi,
-                    "bukti_transfer" to imageUrl,
-                    "status_reservasi" to "Menunggu Konfirmasi Admin",
-                    "updated_at" to System.currentTimeMillis()
-                )
-
-                db.collection("pembayaran").add(paymentLog)
-
                 withContext(Dispatchers.Main) {
-                    progressBar.visibility = View.GONE
-                    if (response.success) {
-                        Toast.makeText(
-                            this@PembayaranActivity,
-                            "Bukti berhasil dikirim! Status: Menunggu Konfirmasi Admin",
-                            Toast.LENGTH_LONG
-                        ).show()
-                        finish()
-                    } else {
-                        btnKirimBukti.isEnabled = true
-                        Toast.makeText(this@PembayaranActivity, "Gagal update status: ${response.message}", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            } catch (e: HttpException) {
-                val errorBody = e.response()?.errorBody()?.string()
-                withContext(Dispatchers.Main) {
-                    progressBar.visibility = View.GONE
-                    btnKirimBukti.isEnabled = true
-                    Toast.makeText(this@PembayaranActivity, "Validasi Backend Gagal: $errorBody", Toast.LENGTH_LONG).show()
+                    resolveDanUpdateFirestore(imageUrl)
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     progressBar.visibility = View.GONE
                     btnKirimBukti.isEnabled = true
-                    Toast.makeText(this@PembayaranActivity, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@PembayaranActivity, "Gagal upload foto: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }
+    }
+
+    private fun resolveDanUpdateFirestore(imageUrl: String) {
+        if (documentId.isNotEmpty()) {
+            simpanKeFirestore(documentId, imageUrl)
+            return
+        }
+
+        if (idReservasi != 0L) {
+            db.collection("reservasi")
+                .whereEqualTo("created_at", idReservasi)
+                .limit(1)
+                .get()
+                .addOnSuccessListener { snapshot ->
+                    val doc = snapshot.documents.firstOrNull()
+                    if (doc != null) {
+                        simpanKeFirestore(doc.id, imageUrl)
+                    } else {
+                        cariReservasiTerbaruUser(imageUrl)
+                    }
+                }
+                .addOnFailureListener {
+                    cariReservasiTerbaruUser(imageUrl)
+                }
+        } else {
+            cariReservasiTerbaruUser(imageUrl)
+        }
+    }
+
+    private fun cariReservasiTerbaruUser(imageUrl: String) {
+        val currentUid = auth.currentUser?.uid
+        val query = if (!currentUid.isNullOrEmpty()) {
+            db.collection("reservasi").whereEqualTo("user_id", currentUid)
+        } else {
+            db.collection("reservasi")
+        }
+
+        query.get()
+            .addOnSuccessListener { snapshot ->
+                val latestDoc = snapshot.documents.maxByOrNull { doc ->
+                    (doc.get("created_at") as? Number)?.toLong() ?: 0L
+                }
+
+                if (latestDoc != null) {
+                    simpanKeFirestore(latestDoc.id, imageUrl)
+                } else {
+                    progressBar.visibility = View.GONE
+                    btnKirimBukti.isEnabled = true
+                    Toast.makeText(
+                        this,
+                        "Error: Data reservasi tidak ditemukan di Firestore!",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+            .addOnFailureListener { e ->
+                progressBar.visibility = View.GONE
+                btnKirimBukti.isEnabled = true
+                Toast.makeText(this, "Error Firestore: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+    }
+
+    private fun simpanKeFirestore(targetDocId: String, imageUrl: String) {
+        val updateReservasi = mapOf(
+            "status_reservasi" to "Menunggu Konfirmasi Admin",
+            "bukti_transfer" to imageUrl
+        )
+
+        db.collection("reservasi")
+            .document(targetDocId)
+            .update(updateReservasi)
+            .addOnSuccessListener {
+                val paymentLog = hashMapOf(
+                    "document_id" to targetDocId,
+                    "kode_reservasi" to kodeReservasi,
+                    "bukti_transfer" to imageUrl,
+                    "status_reservasi" to "Menunggu Konfirmasi Admin",
+                    "updated_at" to System.currentTimeMillis()
+                )
+                db.collection("pembayaran").add(paymentLog)
+
+                progressBar.visibility = View.GONE
+                Toast.makeText(
+                    this,
+                    "Bukti berhasil dikirim! Status: Menunggu Konfirmasi Admin",
+                    Toast.LENGTH_LONG
+                ).show()
+                finish()
+            }
+            .addOnFailureListener { e ->
+                progressBar.visibility = View.GONE
+                btnKirimBukti.isEnabled = true
+                Toast.makeText(
+                    this,
+                    "Gagal memperbarui status reservasi: ${e.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
     }
 }

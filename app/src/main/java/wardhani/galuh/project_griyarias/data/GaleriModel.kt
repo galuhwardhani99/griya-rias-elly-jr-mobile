@@ -5,7 +5,18 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class GaleriModel(
-    val id: Int? = null,
+    @SerialName("id")
+    val id: Long? = null,
+
     @SerialName("image_url")
-    val imageUrl: String = ""
+    val imageUrl: String? = "",
+
+    @SerialName("created_at")
+    val createdAt: String? = null
+)
+
+@Serializable
+data class GaleriInsertRequest(
+    @SerialName("image_url")
+    val imageUrl: String
 )

@@ -1,8 +1,23 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.gms.google-services")
 }
+
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { localProperties.load(it) }
+}
+val rawBaseUrl = localProperties.getProperty("BASE_URL")?.trim()?.trim('"')
+val baseUrl = if (!rawBaseUrl.isNullOrEmpty()) {
+    if (rawBaseUrl.endsWith("/")) rawBaseUrl else "$rawBaseUrl/"
+} else {
+    "https://selection-smokeless-maximize.ngrok-free.dev/api/"
+}
+val geminiApiKey = localProperties.getProperty("GEMINI_AI_KEY")?.trim()?.trim('"') ?: ""
 
 android {
     namespace = "wardhani.galuh.project_griyarias"
@@ -16,10 +31,13 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
+        buildConfigField("String", "GEMINI_AI_KEY", "\"$geminiApiKey\"")
     }
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 
     buildTypes {
@@ -38,6 +56,10 @@ android {
 }
 
 dependencies {
+    // Gemini AI SDK & Markdown Renderer (Chatbot)
+    implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
+    implementation("io.noties.markwon:core:4.6.2")
+
     // Akses Kamera
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 
@@ -70,15 +92,19 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
-    // UI & OpenStreetMap
+    // UI & OpenStreetMap Lanjut
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.activity:activity-ktx:1.10.1")
+    implementation("androidx.cardview:cardview:1.0.0")
     implementation("org.osmdroid:osmdroid-android:6.1.18")
+    implementation("com.github.mumayank:AirLocation:2.5.2")
+    implementation("com.github.MKergall:osmbonuspack:6.9.0") {
+        exclude(group = "org.osmdroid")
+    }
 
     // Pustaka volley untuk fitur zoom in dan out di galeri
     implementation("com.android.volley:volley:1.2.1")
-    implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("com.github.chrisbanes:PhotoView:2.3.0")
 
     // AndroidX & Material Design

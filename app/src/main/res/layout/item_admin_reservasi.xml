@@ -14,14 +14,35 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
-            android:id="@+id/tvKodeReservasi"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="RSV-XXXXX"
-            android:textColor="#000000"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvKodeReservasi"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="RSV-XXXXX"
+                android:textColor="#000000"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvBadgeQrAdmin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="#E8F5E9"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="QR Aktif"
+                android:textColor="#2E7D32"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvTanggalAcara"
@@ -55,7 +76,6 @@
             android:text="Status: Pending"
             android:textStyle="bold" />
 
-        <!-- FOTO BUKTI PEMBAYARAN VIA GLIDE -->
         <ImageView
             android:id="@+id/imgBuktiTransferAdmin"
             android:layout_width="match_parent"
@@ -65,7 +85,6 @@
             android:scaleType="centerCrop"
             android:visibility="gone" />
 
-        <!-- Tombol Aksi Admin -->
         <LinearLayout
             android:id="@+id/layoutAksiAdmin"
             android:layout_width="match_parent"
@@ -93,6 +112,15 @@
                 android:text="Tolak"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
+
+        <Button
+            android:id="@+id/btnGenerateQrAdmin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/brown_dark"
+            android:text="Generate QR Code"
+            android:textColor="#FFFFFF" />
 
     </LinearLayout>
 </androidx.cardview.widget.CardView>

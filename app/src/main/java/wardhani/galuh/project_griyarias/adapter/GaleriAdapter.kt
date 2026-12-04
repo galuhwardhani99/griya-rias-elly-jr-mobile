@@ -28,15 +28,18 @@ class GaleriAdapter(private var listFoto: List<GaleriModel>) :
 
     override fun onBindViewHolder(holder: GaleriViewHolder, position: Int) {
         val item = listFoto[position]
+        val urlGambar = item.imageUrl.orEmpty()
 
-        // Menggunakan binding.ivGaleri (sesuai ID di item_galeri.xml)
         Glide.with(holder.itemView.context)
-            .load(item.imageUrl)
+            .load(urlGambar)
+            .placeholder(android.R.drawable.ic_menu_gallery)
+            .error(android.R.drawable.ic_dialog_alert)
             .into(holder.binding.ivGaleri)
 
-        // Event klik gambar untuk menampilkan Pop-up Zoom
         holder.itemView.setOnClickListener {
-            showZoomDialog(holder.itemView.context, item.imageUrl)
+            if (urlGambar.isNotEmpty()) {
+                showZoomDialog(holder.itemView.context, urlGambar)
+            }
         }
     }
 
@@ -47,7 +50,6 @@ class GaleriAdapter(private var listFoto: List<GaleriModel>) :
         notifyDataSetChanged()
     }
 
-    // Pop-up dialog fullscreen untuk Zoom In & Zoom Out
     private fun showZoomDialog(context: Context, imageUrl: String) {
         val dialog = Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -58,6 +60,8 @@ class GaleriAdapter(private var listFoto: List<GaleriModel>) :
 
         Glide.with(context)
             .load(imageUrl)
+            .placeholder(android.R.drawable.ic_menu_gallery)
+            .error(android.R.drawable.ic_dialog_alert)
             .into(photoView)
 
         btnClose.setOnClickListener {

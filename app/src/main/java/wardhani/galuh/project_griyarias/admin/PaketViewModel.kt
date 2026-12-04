@@ -34,7 +34,7 @@ class PaketViewModel : ViewModel() {
             _loading.value = true
             _error.value = null
             try {
-                _pakets.value = api.getPakets().data
+                _pakets.value = api.getPakets().listPaket
             } catch (e: Exception) {
                 _pakets.value = emptyList()
                 _error.value = errorText(e)
@@ -47,8 +47,9 @@ class PaketViewModel : ViewModel() {
     fun savePaket(paket: Paket) {
         viewModelScope.launch {
             try {
-                val res = if (paket.id == null) api.createPaket(paket)
-                else api.updatePaket(paket.id, paket)
+                val payload = paket.withResolvedKategoriId()
+                val res = if (payload.id == null) api.createPaket(payload)
+                else api.updatePaket(payload.id, payload)
                 _message.value = res.message ?: "Berhasil disimpan"
                 loadPakets()
             } catch (e: Exception) {

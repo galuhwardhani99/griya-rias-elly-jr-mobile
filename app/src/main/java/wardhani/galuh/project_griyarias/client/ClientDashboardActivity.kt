@@ -21,6 +21,7 @@ import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.navigation.NavigationView
 import com.google.firebase.auth.FirebaseAuth
@@ -28,13 +29,17 @@ import com.google.firebase.inappmessaging.FirebaseInAppMessaging
 import com.google.firebase.installations.FirebaseInstallations
 import com.google.firebase.messaging.FirebaseMessaging
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import wardhani.galuh.project_griyarias.R
 import wardhani.galuh.project_griyarias.adapter.GaleriAdapter
+import wardhani.galuh.project_griyarias.adapter.PaketDashboardAdapter
 import wardhani.galuh.project_griyarias.auth.LoginActivity
 import wardhani.galuh.project_griyarias.data.GaleriModel
+import wardhani.galuh.project_griyarias.data.Paket
+import wardhani.galuh.project_griyarias.data.RetrofitClient
 import wardhani.galuh.project_griyarias.data.SupabaseClient
 import wardhani.galuh.project_griyarias.service.MyFirebaseMessagingService
 import wardhani.galuh.project_griyarias.service.PromoIntentHelper
@@ -45,6 +50,12 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
     private lateinit var auth: FirebaseAuth
     private lateinit var drawerLayout: DrawerLayout
     private lateinit var navView: NavigationView
+
+    private lateinit var rvPaketUnggulan: RecyclerView
+    private lateinit var pbPaketUnggulan: ProgressBar
+    private lateinit var tvEmptyPaketDashboard: TextView
+    private lateinit var paketDashboardAdapter: PaketDashboardAdapter
+
     private lateinit var rvGaleri: RecyclerView
     private lateinit var progressBar: ProgressBar
     private lateinit var galeriAdapter: GaleriAdapter
@@ -96,22 +107,32 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
         drawerLayout = findViewById(R.id.drawer_layout)
         navView = findViewById(R.id.nav_view)
 
+        rvPaketUnggulan = findViewById(R.id.rvPaketUnggulan)
+        pbPaketUnggulan = findViewById(R.id.pbPaketUnggulan)
+        tvEmptyPaketDashboard = findViewById(R.id.tvEmptyPaketDashboard)
+
         rvGaleri = findViewById(R.id.rvGaleriClient)
         progressBar = findViewById(R.id.progressBarClient)
 
-        val btnLihatKatalogId = resources.getIdentifier("btnLihatKatalog", "id", packageName)
-        if (btnLihatKatalogId != 0) {
-            findViewById<View>(btnLihatKatalogId)?.setOnClickListener {
-                startActivity(Intent(this, KatalogPaketActivity::class.java))
-            }
-        }
-
-        // Tombol hero di layout bernama btnKatalogHero
         findViewById<View>(R.id.btnKatalogHero)?.setOnClickListener {
             startActivity(Intent(this, KatalogPaketActivity::class.java))
         }
 
+        findViewById<View>(R.id.tvLihatSemuaPaket)?.setOnClickListener {
+            startActivity(Intent(this, KatalogPaketActivity::class.java))
+        }
+
+        findViewById<View>(R.id.btnScanQrDashboard)?.setOnClickListener {
+            startActivity(Intent(this, ScanQrReservasiActivity::class.java))
+        }
+        findViewById<View>(R.id.fabChatbot)?.setOnClickListener {
+            startActivity(Intent(this, ChatbotActivity::class.java))
+        }
+
+        setupPaketRecyclerView()
         setupRecyclerView()
+
+        loadPaketUnggulanFromApi()
         loadGaleriFromSupabase()
 
         val toggle = ActionBarDrawerToggle(
@@ -146,6 +167,10 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
         val fiam = FirebaseInAppMessaging.getInstance()
         fiam.setMessagesSuppressed(false)
         fiam.triggerEvent(FIAM_EVENT)
+
+        if (::paketDashboardAdapter.isInitialized && paketDashboardAdapter.itemCount == 0) {
+            loadPaketUnggulanFromApi()
+        }
     }
 
     override fun onPause() {
@@ -194,9 +219,59 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
         }
     }
 
+    private fun setupPaketRecyclerView() {
+        paketDashboardAdapter = PaketDashboardAdapter(emptyList()) { paket ->
+            bukaFormReservasi(paket)
+        }
+        rvPaketUnggulan.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        rvPaketUnggulan.isNestedScrollingEnabled = false
+        rvPaketUnggulan.adapter = paketDashboardAdapter
+    }
+
+    private fun loadPaketUnggulanFromApi() {
+        pbPaketUnggulan.visibility = View.VISIBLE
+        tvEmptyPaketDashboard.visibility = View.GONE
+
+        lifecycleScope.launch {
+            try {
+                val response = RetrofitClient.api.getPakets()
+                pbPaketUnggulan.visibility = View.GONE
+
+                val paketTersedia = response.listPaket.filter {
+                    it.status.equals("Aktif", ignoreCase = true)
+                }
+
+                if (response.success && paketTersedia.isNotEmpty()) {
+                    tvEmptyPaketDashboard.visibility = View.GONE
+                    paketDashboardAdapter.updateData(paketTersedia)
+                } else {
+                    tvEmptyPaketDashboard.visibility = View.VISIBLE
+                    tvEmptyPaketDashboard.text = "Belum ada paket layanan yang tersedia saat ini."
+                    paketDashboardAdapter.updateData(emptyList())
+                }
+            } catch (e: Exception) {
+                Log.e("CLIENT_PAKET_DASH", "Gagal memuat paket: ${e.message}", e)
+                pbPaketUnggulan.visibility = View.GONE
+                tvEmptyPaketDashboard.visibility = View.VISIBLE
+                tvEmptyPaketDashboard.text = "Gagal memuat daftar paket. Pastikan server aktif."
+            }
+        }
+    }
+
+    private fun bukaFormReservasi(paket: Paket) {
+        val intent = Intent(this, FormReservasiActivity::class.java).apply {
+            putExtra("EXTRA_PAKET_ID", paket.id ?: -1L)
+            putExtra("EXTRA_NAMA_PAKET", paket.namaPaket)
+            putExtra("EXTRA_KATEGORI_PAKET", paket.kategori)
+        }
+        startActivity(intent)
+    }
+
     private fun setupRecyclerView() {
         galeriAdapter = GaleriAdapter(emptyList())
         rvGaleri.layoutManager = GridLayoutManager(this, 2)
+        rvGaleri.isNestedScrollingEnabled = false
         rvGaleri.adapter = galeriAdapter
     }
 
@@ -206,27 +281,30 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val listFoto = SupabaseClient.client.postgrest["tabel_galeri"]
-                    .select()
+                    .select {
+                        order(column = "id", order = Order.DESCENDING)
+                    }
                     .decodeList<GaleriModel>()
+                    .filter { !it.imageUrl.isNullOrBlank() }
 
                 withContext(Dispatchers.Main) {
                     progressBar.visibility = View.GONE
                     galeriAdapter.updateData(listFoto)
                 }
             } catch (e: Exception) {
+                Log.e("CLIENT_GALERI", "Gagal memuat galeri dari Supabase: ${e.message}", e)
                 withContext(Dispatchers.Main) {
                     progressBar.visibility = View.GONE
                     Toast.makeText(
                         this@ClientDashboardActivity,
                         "Gagal memuat galeri: ${e.message}",
-                        Toast.LENGTH_SHORT
+                        Toast.LENGTH_LONG
                     ).show()
                 }
             }
         }
     }
 
-    // Ubah judul menu sesuai mode yang sedang aktif
     private fun updateThemeMenuItem() {
         val item = navView.menu.findItem(R.id.nav_mode_tema) ?: return
         item.title = if (ThemeHelper.isDarkMode(this)) "Mode Terang" else "Mode Gelap"
@@ -238,7 +316,6 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
             R.id.nav_katalog -> startActivity(Intent(this, KatalogPaketActivity::class.java))
             R.id.nav_reservasi -> startActivity(Intent(this, RiwayatReservasiActivity::class.java))
 
-            // MEMBUKA HALAMAN PEMBAYARAN QRIS
             R.id.nav_scan_qris -> {
                 val intent = Intent(this, PembayaranActivity::class.java)
                 intent.putExtra("ID_RESERVASI", 0L)
@@ -248,7 +325,7 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
             R.id.nav_info_aplikasi -> startActivity(Intent(this, InfoAplikasiActivity::class.java))
             R.id.nav_mode_tema -> {
                 drawerLayout.closeDrawer(GravityCompat.START)
-                ThemeHelper.toggle(this) // activity otomatis di-recreate
+                ThemeHelper.toggle(this)
                 return true
             }
             R.id.nav_logout -> logoutClient()
