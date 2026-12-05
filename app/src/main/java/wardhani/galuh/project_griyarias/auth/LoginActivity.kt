@@ -7,6 +7,8 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import wardhani.galuh.project_griyarias.R
@@ -23,6 +25,13 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
+        // Memberi ruang aman agar layout tidak menembus status bar atas & navbar bawah
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
         if (savedInstanceState == null) {
             PromoIntentHelper.handleNotificationIntent(this, intent)
         }
@@ -33,7 +42,13 @@ class LoginActivity : AppCompatActivity() {
         val etEmail = findViewById<EditText>(R.id.etEmailLogin)
         val etPass = findViewById<EditText>(R.id.etPassLogin)
         val btnLogin = findViewById<Button>(R.id.btnLogin)
+        val btnFaceLogin = findViewById<Button>(R.id.btnFaceLogin)
         val tvToRegister = findViewById<TextView>(R.id.tvToRegister)
+
+        // Tombol Pindah ke Halaman Deteksi Wajah (CameraX + TFLite)
+        btnFaceLogin.setOnClickListener {
+            startActivity(Intent(this, FaceLoginActivity::class.java))
+        }
 
         tvToRegister.setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
@@ -56,21 +71,25 @@ class LoginActivity : AppCompatActivity() {
                         val userId = user?.uid
 
                         if (user != null && userId != null) {
-                            // 1. Cek Data Role User di Firestore
+
                             db.collection("users").document(userId).get()
                                 .addOnSuccessListener { document ->
                                     val role = document.getString("role") ?: "client"
 
-                                    // Jika Role Admin: Langsung masuk ke Admin Dashboard
                                     if (role.equals("admin", ignoreCase = true)) {
+                                        // 1. Simpan sesi Admin untuk login wajah berikutnya
+                                        saveFaceAuthSession(email, pass, role)
+
                                         Toast.makeText(this, "Login Admin Berhasil", Toast.LENGTH_SHORT).show()
                                         startActivity(Intent(this, AdminDashboardActivity::class.java))
                                         finish()
                                     } else {
-                                        // Jika Role Client: Wajib cek verifikasi email
                                         user.reload().addOnCompleteListener { reloadTask ->
                                             if (reloadTask.isSuccessful) {
                                                 if (user.isEmailVerified) {
+                                                    // 2. Simpan sesi Client yang sudah verifikasi Gmail
+                                                    saveFaceAuthSession(email, pass, role)
+
                                                     Toast.makeText(this, "Login Berhasil", Toast.LENGTH_SHORT).show()
                                                     startActivity(Intent(this, ClientDashboardActivity::class.java))
                                                     finish()
@@ -99,6 +118,14 @@ class LoginActivity : AppCompatActivity() {
                     }
                 }
         }
+    }
+
+    private fun saveFaceAuthSession(email: String, pass: String, role: String) {
+        getSharedPreferences("FACE_AUTH_PREFS", MODE_PRIVATE).edit()
+            .putString("SAVED_EMAIL", email)
+            .putString("SAVED_PASS", pass)
+            .putString("SAVED_ROLE", role)
+            .apply()
     }
 
     override fun onNewIntent(intent: Intent) {

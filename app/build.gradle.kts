@@ -31,6 +31,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
         buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
         buildConfigField("String", "GEMINI_AI_KEY", "\"$geminiApiKey\"")
     }
@@ -38,6 +39,10 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+    }
+
+    androidResources {
+        noCompress += "tflite"
     }
 
     buildTypes {
@@ -60,16 +65,19 @@ dependencies {
     implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
     implementation("io.noties.markwon:core:4.6.2")
 
-    // Akses Kamera
+    // Akses Kamera (QR & CameraX + TFLite)
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.tensorflow.lite)
+    implementation(libs.androidx.concurrent.futures.ktx)
+    implementation(libs.guava)
+    implementation(libs.permissionx)
 
-    // Library Glide untuk memuat gambar promo dari URL
-    implementation("com.github.bumptech.glide:glide:4.16.0")
-
-    // Kotlin Serialization (untuk membaca data Supabase)
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
 
-    // Supabase & Ktor Client
     implementation("io.github.jan-tennert.supabase:postgrest-kt:2.4.3")
     implementation("io.github.jan-tennert.supabase:storage-kt:2.4.3")
     implementation("io.ktor:ktor-client-android:2.3.11")
@@ -92,19 +100,15 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
-    // UI & OpenStreetMap Lanjut
+    // UI & OpenStreetMap
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.activity:activity-ktx:1.10.1")
-    implementation("androidx.cardview:cardview:1.0.0")
     implementation("org.osmdroid:osmdroid-android:6.1.18")
-    implementation("com.github.mumayank:AirLocation:2.5.2")
-    implementation("com.github.MKergall:osmbonuspack:6.9.0") {
-        exclude(group = "org.osmdroid")
-    }
 
-    // Pustaka volley untuk fitur zoom in dan out di galeri
+    // Pustaka volley & Glide untuk fitur galeri
     implementation("com.android.volley:volley:1.2.1")
+    implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("com.github.chrisbanes:PhotoView:2.3.0")
 
     // AndroidX & Material Design
@@ -118,4 +122,12 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+
+    // UI & OpenStreetMap + Rute & Lokasi (InfoAplikasiActivity)
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+    implementation("androidx.activity:activity-ktx:1.10.1")
+    implementation("org.osmdroid:osmdroid-android:6.1.18")
+    implementation("com.github.MKergall:osmbonuspack:6.9.0")
+    implementation("com.github.mumayank:AirLocation:2.5.2")
 }

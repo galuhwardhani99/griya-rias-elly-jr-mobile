@@ -44,6 +44,8 @@ import wardhani.galuh.project_griyarias.data.SupabaseClient
 import wardhani.galuh.project_griyarias.service.MyFirebaseMessagingService
 import wardhani.galuh.project_griyarias.service.PromoIntentHelper
 import wardhani.galuh.project_griyarias.util.ThemeHelper
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelectedListener {
 
@@ -81,6 +83,12 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_client_dashboard)
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
 
         auth = FirebaseAuth.getInstance()
 

@@ -3,6 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="wardhani.galuh.project_griyarias">
 
+    <!-- QUERY PACKAGE VISIBILITY UNTUK KAMERA (ANDROID 11+) -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
+    <uses-feature android:name="android.hardware.camera.any" android:required="true" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -82,7 +90,7 @@
             android:name=".client.RiwayatReservasiActivity"
             android:exported="false" />
 
-        <!-- Detail Promo Activity: Ditambahkan Intent Filter Deep Link -->
+        <!-- Detail Promo Activity -->
         <activity
             android:name=".client.DetailPromoActivity"
             android:exported="true">
@@ -125,6 +133,12 @@
             android:name=".client.ChatbotActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".auth.FaceLoginActivity"
+            android:exported="false" />
+        <activity
+            android:name=".admin.SyncDataActivity"
+            android:exported="false" />
 
     </application>
 

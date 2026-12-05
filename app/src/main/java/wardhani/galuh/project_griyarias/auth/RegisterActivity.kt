@@ -33,7 +33,7 @@ class RegisterActivity : AppCompatActivity() {
             finish()
         }
 
-        // Proses Tombol Register
+
         btnRegister.setOnClickListener {
             val email = etEmail.text.toString().trim()
             val pass = etPass.text.toString().trim()
@@ -48,18 +48,18 @@ class RegisterActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // 1. Mendaftarkan Akun di Firebase Auth
+
             auth.createUserWithEmailAndPassword(email, pass)
                 .addOnCompleteListener { task ->
                     if (task.isSuccessful) {
                         val user = auth.currentUser
                         val userId = user?.uid
 
-                        // 2. Kirim Email Verifikasi
+
                         user?.sendEmailVerification()?.addOnCompleteListener { verifyTask ->
                             if (verifyTask.isSuccessful) {
 
-                                // 3. Jika email berhasil dikirim, simpan role ke Firestore
+
                                 val userMap = hashMapOf(
                                     "email" to email,
                                     "role" to "client"
@@ -75,7 +75,7 @@ class RegisterActivity : AppCompatActivity() {
                                                 Toast.LENGTH_LONG
                                             ).show()
 
-                                            auth.signOut() // Otomatis logout agar user verifikasi dulu
+                                            auth.signOut()
                                             startActivity(Intent(this, LoginActivity::class.java))
                                             finish()
                                         }

@@ -4,27 +4,21 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import wardhani.galuh.project_griyarias.BuildConfig
-import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
+    private const val BASE_URL = "https://expletive-disliking-cardboard.ngrok-free.dev/api/"
 
-    private val BASE_URL = BuildConfig.BASE_URL
-
-    private val client: OkHttpClient = OkHttpClient.Builder()
+    private val client = OkHttpClient.Builder()
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-                .addHeader("ngrok-skip-browser-warning", "true")
                 .addHeader("Accept", "application/json")
+                .addHeader("ngrok-skip-browser-warning", "true")
                 .build()
             chain.proceed(request)
         }
         .addInterceptor(HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         })
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .writeTimeout(30, TimeUnit.SECONDS)
         .build()
 
     val api: ApiService by lazy {

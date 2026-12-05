@@ -69,6 +69,21 @@
         android:text="Masuk"
         android:textColor="#FFFFFF"
         android:textStyle="bold" />
+    <Button
+        android:id="@+id/btnFaceLogin"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="#241A16"
+        android:text="Login dengan Wajah"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:cornerRadius="26dp"
+        app:icon="@android:drawable/ic_menu_camera"
+        app:iconGravity="textStart"
+        app:iconTint="#C58F43" />
 
     <!-- Tambahkan android:id="@+id/tvToRegister" di sini -->
     <TextView

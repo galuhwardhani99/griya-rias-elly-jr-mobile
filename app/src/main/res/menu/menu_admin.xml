@@ -7,5 +7,9 @@
         android:title="Logout"
         android:icon="@android:drawable/ic_lock_power_off"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_sync_data"
+        android:title="Sinkronisasi Data (Coroutine)"
+        app:showAsAction="never" />
 
 </menu>

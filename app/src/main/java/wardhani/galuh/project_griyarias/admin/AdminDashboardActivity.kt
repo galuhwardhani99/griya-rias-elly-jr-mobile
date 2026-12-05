@@ -12,6 +12,8 @@ import com.google.firebase.auth.FirebaseAuth
 import wardhani.galuh.project_griyarias.R
 import wardhani.galuh.project_griyarias.admin.fragments.*
 import wardhani.galuh.project_griyarias.auth.LoginActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class AdminDashboardActivity : AppCompatActivity() {
 
@@ -20,6 +22,12 @@ class AdminDashboardActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_admin_dashboard)
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
 
         val toolbar = findViewById<Toolbar>(R.id.toolbarAdmin)
         setSupportActionBar(toolbar)
@@ -56,6 +64,10 @@ class AdminDashboardActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
+            R.id.action_sync_data -> {
+                startActivity(Intent(this, SyncDataActivity::class.java))
+                true
+            }
             R.id.action_logout -> {
                 FirebaseAuth.getInstance().signOut()
 
