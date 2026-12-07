@@ -1,7 +1,6 @@
 package wardhani.galuh.project_griyarias.client
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -67,7 +66,8 @@ class KatalogPaketActivity : AppCompatActivity() {
         } else {
             listPaketFull.filter { paket ->
                 paket.namaPaket.contains(query, ignoreCase = true) ||
-                        paket.kategori.contains(query, ignoreCase = true)
+                        paket.kategori.contains(query, ignoreCase = true) ||
+                        (paket.deskripsi?.contains(query, ignoreCase = true) == true)
             }
         }
 
@@ -103,7 +103,6 @@ class KatalogPaketActivity : AppCompatActivity() {
                         searchSuggestions
                     )
                     binding.actvSearchKatalog.setAdapter(autoCompleteAdapter)
-
                 } else {
                     binding.tvEmptyKatalog.visibility = View.VISIBLE
                     binding.tvEmptyKatalog.text = "Belum ada paket layanan tersedia"
@@ -126,15 +125,6 @@ class KatalogPaketActivity : AppCompatActivity() {
             putExtra("EXTRA_NAMA_PAKET", paket.namaPaket)
             putExtra("EXTRA_KATEGORI_PAKET", paket.kategori)
         }
-        startActivity(intent)
-    }
-
-    private fun hubungiAdminWA(paket: Paket) {
-        val nomorWA = "6287850875676"
-        val pesan = "Halo Griya Rias ELLY JR, saya berminat dengan paket *${paket.namaPaket}* (${paket.kategori}). Bisakah saya minta informasi lebih lanjut?"
-        val url = "https://api.whatsapp.com/send?phone=$nomorWA&text=${Uri.encode(pesan)}"
-
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
         startActivity(intent)
     }
 }

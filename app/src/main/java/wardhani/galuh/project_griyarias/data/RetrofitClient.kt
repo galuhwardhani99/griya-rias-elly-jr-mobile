@@ -4,9 +4,10 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import wardhani.galuh.project_griyarias.BuildConfig
 
 object RetrofitClient {
-    private const val BASE_URL = "https://expletive-disliking-cardboard.ngrok-free.dev/api/"
+    private val BASE_URL = BuildConfig.BASE_URL
 
     private val client = OkHttpClient.Builder()
         .addInterceptor { chain ->

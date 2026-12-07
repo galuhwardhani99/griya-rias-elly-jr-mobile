@@ -18,6 +18,6 @@
         android:title="Jadwal" />
     <item
         android:id="@+id/nav_jenis"
-        android:icon="@android:drawable/ic_menu_manage"
-        android:title="Jenis" />
+        android:icon="@android:drawable/btn_star_big_on"
+        android:title="Ulasan" />
 </menu>

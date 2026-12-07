@@ -3,7 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="wardhani.galuh.project_griyarias">
 
-    <!-- QUERY PACKAGE VISIBILITY UNTUK KAMERA (ANDROID 11+) -->
     <queries>
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
@@ -31,6 +30,17 @@
         android:theme="@style/Theme.Project_griyarias"
         android:usesCleartextTraffic="true"
         tools:targetApi="34">
+
+        <!-- FileProvider untuk Kamera Biasa -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <!-- FCM Meta-Data -->
         <meta-data
@@ -79,6 +89,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".client.ProfilClientActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".client.FormReservasiActivity"
             android:exported="false" />
 
@@ -88,6 +102,15 @@
 
         <activity
             android:name=".client.RiwayatReservasiActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".client.UlasanReservasiActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".client.CameraOpenCvActivity"
             android:exported="false" />
 
         <!-- Detail Promo Activity -->
@@ -115,6 +138,7 @@
         <activity
             android:name=".client.PembayaranActivity"
             android:exported="false" />
+
         <activity
             android:name=".admin.AdminGenerateQrActivity"
             android:exported="false" />
@@ -133,9 +157,11 @@
             android:name=".client.ChatbotActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".auth.FaceLoginActivity"
             android:exported="false" />
+
         <activity
             android:name=".admin.SyncDataActivity"
             android:exported="false" />

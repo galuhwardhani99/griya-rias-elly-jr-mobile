@@ -51,7 +51,7 @@ class AdminGenerateQrActivity : AppCompatActivity() {
             val saved = QrCodeHelper.saveBitmapToGallery(this, bmp, "QR_$kode")
             Toast.makeText(
                 this,
-                if (saved) "QR Code tersimpan di Galeri (Pictures/GriyaRias)" else "Gagal menyimpan QR Code",
+                if (saved) "QR Code terenkripsi tersimpan di Galeri (Pictures/GriyaRias)" else "Gagal menyimpan QR Code",
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -79,6 +79,7 @@ class AdminGenerateQrActivity : AppCompatActivity() {
             return
         }
 
+        // Menghasilkan payload QR yang sudah dienkripsi dengan AES-CBC
         val qrPayload = QrCodeHelper.buildPayloadJson(
             documentId = docId,
             kodeReservasi = kode,
@@ -118,7 +119,7 @@ class AdminGenerateQrActivity : AppCompatActivity() {
                 tampilkanPreviewQr(qrPayload)
                 Toast.makeText(
                     this,
-                    "QR Code berhasil di-generate dan dikirim ke Riwayat Client!",
+                    "QR Code terenkripsi AES-CBC berhasil dibuat & dikirim ke Riwayat Client!",
                     Toast.LENGTH_LONG
                 ).show()
             }

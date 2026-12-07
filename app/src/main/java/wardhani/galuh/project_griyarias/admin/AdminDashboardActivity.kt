@@ -6,14 +6,18 @@ import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.firebase.auth.FirebaseAuth
 import wardhani.galuh.project_griyarias.R
-import wardhani.galuh.project_griyarias.admin.fragments.*
+import wardhani.galuh.project_griyarias.admin.fragments.AdminGaleriFragment
+import wardhani.galuh.project_griyarias.admin.fragments.AdminJadwalFragment
+import wardhani.galuh.project_griyarias.admin.fragments.AdminOverviewFragment
+import wardhani.galuh.project_griyarias.admin.fragments.AdminPaketFragment
+import wardhani.galuh.project_griyarias.admin.fragments.AdminUlasanFragment
 import wardhani.galuh.project_griyarias.auth.LoginActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 
 class AdminDashboardActivity : AppCompatActivity() {
 
@@ -45,7 +49,7 @@ class AdminDashboardActivity : AppCompatActivity() {
                 R.id.nav_paket -> loadFragment(AdminPaketFragment())
                 R.id.nav_galeri -> loadFragment(AdminGaleriFragment())
                 R.id.nav_jadwal -> loadFragment(AdminJadwalFragment())
-                R.id.nav_jenis -> loadFragment(AdminJenisFragment())
+                R.id.nav_jenis -> loadFragment(AdminUlasanFragment())
             }
             true
         }

@@ -18,6 +18,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -44,8 +46,6 @@ import wardhani.galuh.project_griyarias.data.SupabaseClient
 import wardhani.galuh.project_griyarias.service.MyFirebaseMessagingService
 import wardhani.galuh.project_griyarias.service.PromoIntentHelper
 import wardhani.galuh.project_griyarias.util.ThemeHelper
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 
 class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelectedListener {
 
@@ -205,9 +205,7 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
 
     private fun subscribeToFirebaseTopic() {
         val messaging = FirebaseMessaging.getInstance()
-
         messaging.unsubscribeFromTopic(MyFirebaseMessagingService.OLD_TOPIC)
-
         messaging.subscribeToTopic(MyFirebaseMessagingService.TOPIC)
             .addOnCompleteListener { task ->
                 val msg = if (task.isSuccessful) {
@@ -217,14 +215,6 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
                 }
                 Log.d("FCM_TOKEN", msg)
             }
-
-        messaging.token.addOnCompleteListener { task ->
-            if (task.isSuccessful) {
-                Log.d("FCM_TOKEN", "TOKEN_HP_KAMU: ${task.result}")
-            } else {
-                Log.e("FCM_TOKEN", "Gagal mengambil token: ${task.exception?.message}")
-            }
-        }
     }
 
     private fun setupPaketRecyclerView() {
@@ -329,6 +319,8 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
                 intent.putExtra("ID_RESERVASI", 0L)
                 startActivity(intent)
             }
+
+            R.id.nav_profil -> startActivity(Intent(this, ProfilClientActivity::class.java))
 
             R.id.nav_info_aplikasi -> startActivity(Intent(this, InfoAplikasiActivity::class.java))
             R.id.nav_mode_tema -> {

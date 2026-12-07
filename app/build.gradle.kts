@@ -45,6 +45,12 @@ android {
         noCompress += "tflite"
     }
 
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -65,12 +71,13 @@ dependencies {
     implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
     implementation("io.noties.markwon:core:4.6.2")
 
-    // Akses Kamera (QR & CameraX + TFLite)
+    // Akses Kamera (QR, CameraX, TFLite & OpenCV Modul 13)
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
+    implementation("org.opencv:opencv:4.10.0")
     implementation(libs.tensorflow.lite)
     implementation(libs.androidx.concurrent.futures.ktx)
     implementation(libs.guava)
@@ -82,7 +89,7 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:storage-kt:2.4.3")
     implementation("io.ktor:ktor-client-android:2.3.11")
 
-    // Firebase BoM (Platform Terpadu Versi Terbaru)
+    // Firebase BoM
     implementation(platform("com.google.firebase:firebase-bom:33.9.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
@@ -105,8 +112,10 @@ dependencies {
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("org.osmdroid:osmdroid-android:6.1.18")
+    implementation("com.github.MKergall:osmbonuspack:6.9.0")
+    implementation("com.github.mumayank:AirLocation:2.5.2")
 
-    // Pustaka volley & Glide untuk fitur galeri
+    // Volley & Glide
     implementation("com.android.volley:volley:1.2.1")
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("com.github.chrisbanes:PhotoView:2.3.0")
@@ -122,12 +131,4 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-
-    // UI & OpenStreetMap + Rute & Lokasi (InfoAplikasiActivity)
-    implementation("androidx.recyclerview:recyclerview:1.3.2")
-    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
-    implementation("androidx.activity:activity-ktx:1.10.1")
-    implementation("org.osmdroid:osmdroid-android:6.1.18")
-    implementation("com.github.MKergall:osmbonuspack:6.9.0")
-    implementation("com.github.mumayank:AirLocation:2.5.2")
 }

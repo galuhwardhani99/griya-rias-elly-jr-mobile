@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbarCamX"
+        android:layout_width="0dp"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/brown_dark"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:navigationIcon="@android:drawable/ic_menu_revert"
+        app:title="Kamera CameraX + OpenCV"
+        app:titleTextColor="#FFFFFF" />
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/viewFinder"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="8dp"
+        app:layout_constraintDimensionRatio="4:3"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbarCamX"
+        app:scaleType="fillCenter" />
+
+    <ImageView
+        android:id="@+id/ivGrayOverlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:contentDescription="Overlay Edge Detection OpenCV"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/viewFinder"
+        app:layout_constraintDimensionRatio="4:3"
+        app:layout_constraintEnd_toEndOf="@+id/viewFinder"
+        app:layout_constraintStart_toStartOf="@+id/viewFinder"
+        app:layout_constraintTop_toTopOf="@+id/viewFinder" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabFlashLight"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:clickable="true"
+        android:contentDescription="Flashlight"
+        android:src="@android:drawable/ic_menu_view"
+        android:translationZ="2dp"
+        app:backgroundTint="#4FC3F7"
+        app:fabSize="mini"
+        app:layout_constraintStart_toStartOf="@+id/viewFinder"
+        app:layout_constraintTop_toBottomOf="@+id/viewFinder" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabSwitchCamera"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:clickable="true"
+        android:contentDescription="Switch Camera"
+        android:src="@android:drawable/ic_menu_rotate"
+        app:backgroundTint="#4FC3F7"
+        app:fabSize="mini"
+        app:layout_constraintEnd_toEndOf="@+id/viewFinder"
+        app:layout_constraintTop_toTopOf="@+id/fabFlashLight" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/swEdge"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:background="#7986CB"
+        android:checked="true"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:text="Edge Detection  "
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@+id/fabFlashLight"
+        app:layout_constraintEnd_toStartOf="@+id/fabSwitchCamera"
+        app:layout_constraintStart_toEndOf="@+id/fabFlashLight"
+        app:layout_constraintTop_toTopOf="@+id/fabFlashLight" />
+
+    <Button
+        android:id="@+id/btnPhoto"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:backgroundTint="@color/gold"
+        android:paddingHorizontal="28dp"
+        android:text="Take Photo"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="@+id/fabSwitchCamera"
+        app:layout_constraintStart_toStartOf="@+id/fabFlashLight"
+        app:layout_constraintTop_toBottomOf="@+id/fabFlashLight" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:text="Aktifkan/nonaktifkan Edge Detection (Sobel OpenCV), lalu tekan Take Photo untuk melampirkan ke Ulasan."
+        android:textColor="#CCCCCC"
+        android:textSize="12sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnPhoto" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

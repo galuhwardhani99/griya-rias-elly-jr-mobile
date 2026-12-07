@@ -13,6 +13,8 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.concurrent.futures.await
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.firebase.auth.FirebaseAuth
 import com.permissionx.guolindev.PermissionX
@@ -22,12 +24,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import wardhani.galuh.project_griyarias.admin.AdminDashboardActivity
-import wardhani.galuh.project_griyarias.client.ClientDashboardActivity
 import wardhani.galuh.project_griyarias.databinding.ActivityFaceLoginBinding
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 
 @androidx.annotation.OptIn(androidx.camera.core.ExperimentalGetImage::class)
 class FaceLoginActivity : AppCompatActivity() {
@@ -39,7 +38,7 @@ class FaceLoginActivity : AppCompatActivity() {
     private lateinit var tfClassifier: TFLiteClassifier
     private val isAnalyzingFrame = AtomicBoolean(false)
 
-    // Daftar whitelist anggota kelompok yang diizinkan masuk
+    // Daftar whitelist anggota kelompok yang diizinkan masuk sebagai Admin
     private val daftarAnggota = setOf("nicolla", "raissa", "mawar", "eko")
 
     private var isLoginSuccess = false
@@ -57,7 +56,6 @@ class FaceLoginActivity : AppCompatActivity() {
             insets
         }
 
-        // Sesuai Modul Pak Benni: Inisialisasi TFLiteClassifier di onCreate()
         tfClassifier = TFLiteClassifier(this)
 
         b.btnSwitchCamera.setOnClickListener { switchCamera() }
@@ -129,7 +127,6 @@ class FaceLoginActivity : AppCompatActivity() {
 
     private suspend fun processImageProxy(imageProxy: ImageProxy) {
         try {
-            // Alur pra-pemrosesan sesuai Modul Pak Benni
             val rawBitmap = imageProxy.toBitmap()
             val rotationDegrees = imageProxy.imageInfo.rotationDegrees.toFloat()
             val isFrontCamera = cameraSelector == CameraSelector.DEFAULT_FRONT_CAMERA
@@ -148,17 +145,16 @@ class FaceLoginActivity : AppCompatActivity() {
 
                 val isAnggotaTerdaftar = daftarAnggota.contains(label.trim().lowercase(Locale.US))
 
-                // Ambang batas 70% (0.70f) agar akurat meski pencahayaan malam hari
                 if (isAnggotaTerdaftar && confidence >= 0.70f) {
                     isLoginSuccess = true
                     tidakDikenalCount = 0
 
                     b.tvStatusDeteksi.setTextColor(Color.parseColor("#2E7D32"))
-                    b.tvStatusDeteksi.text = "✓ Wajah Cocok: $label ($persen%)\nMengalihkan ke Dashboard..."
+                    b.tvStatusDeteksi.text = "✓ Wajah Cocok: $label ($persen%)\nMengalihkan ke Dashboard Admin..."
 
                     Toast.makeText(
                         this@FaceLoginActivity,
-                        "Login Wajah Berhasil: $label ($persen%)",
+                        "Login Admin Berhasil: $label ($persen%)",
                         Toast.LENGTH_LONG
                     ).show()
 
@@ -170,24 +166,17 @@ class FaceLoginActivity : AppCompatActivity() {
                     lifecycleScope.launch {
                         delay(1500)
 
-                        if (!savedEmail.isNullOrEmpty() && !savedPass.isNullOrEmpty()) {
+                        if (savedRole.equals("admin", ignoreCase = true) &&
+                            !savedEmail.isNullOrEmpty() &&
+                            !savedPass.isNullOrEmpty()
+                        ) {
                             FirebaseAuth.getInstance()
                                 .signInWithEmailAndPassword(savedEmail, savedPass)
                                 .addOnCompleteListener {
-                                    val target = if (savedRole.equals("admin", ignoreCase = true)) {
-                                        AdminDashboardActivity::class.java
-                                    } else {
-                                        ClientDashboardActivity::class.java
-                                    }
-                                    bukaDashboard(target, label)
+                                    bukaAdminDashboard(label)
                                 }
                         } else {
-                            val target = if (label.equals("Nicolla", ignoreCase = true)) {
-                                AdminDashboardActivity::class.java
-                            } else {
-                                ClientDashboardActivity::class.java
-                            }
-                            bukaDashboard(target, label)
+                            bukaAdminDashboard(label)
                         }
                     }
                 } else {
@@ -200,7 +189,6 @@ class FaceLoginActivity : AppCompatActivity() {
                         tidakDikenalCount = 0
                     }
 
-                    // Beri waktu ~6 detik (60 frame) sebelum popup gagal muncul
                     if (tidakDikenalCount >= 60) {
                         tidakDikenalCount = 0
                         tampilkanPopupGagalLogin()
@@ -218,7 +206,7 @@ class FaceLoginActivity : AppCompatActivity() {
         isDialogShowing = true
         AlertDialog.Builder(this)
             .setTitle("Autentikasi Wajah Gagal")
-            .setMessage("Wajah tidak dikenali atau bukan anggota terdaftar Griya Rias Elly Jr. Silakan arahkan wajah ke kamera atau masuk menggunakan email.")
+            .setMessage("Wajah tidak dikenali atau bukan admin terdaftar Griya Rias Elly Jr. Silakan arahkan wajah ke kamera atau masuk menggunakan email.")
             .setCancelable(false)
             .setPositiveButton("Scan Ulang") { dialog, _ ->
                 dialog.dismiss()
@@ -232,8 +220,8 @@ class FaceLoginActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun bukaDashboard(targetActivity: Class<*>, namaTerdeteksi: String) {
-        val intent = Intent(this, targetActivity).apply {
+    private fun bukaAdminDashboard(namaTerdeteksi: String) {
+        val intent = Intent(this, AdminDashboardActivity::class.java).apply {
             putExtra("NAMA_USER", namaTerdeteksi)
             putExtra("LOGIN_METHOD", "FACE_RECOGNITION")
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

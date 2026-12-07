@@ -35,7 +35,6 @@ class ScanQrReservasiActivity : AppCompatActivity() {
             mulaiScanKamera()
         }
 
-        // Langsung buka kamera saat halaman dibuka
         mulaiScanKamera()
     }
 
@@ -81,7 +80,6 @@ class ScanQrReservasiActivity : AppCompatActivity() {
                 appendLine("Catatan      : $catatan")
             }
 
-            // Sinkronisasi status terbaru dari Firestore jika doc_id tersedia
             if (docId.isNotBlank()) {
                 db.collection("reservasi").document(docId).get()
                     .addOnSuccessListener { doc ->
@@ -93,7 +91,6 @@ class ScanQrReservasiActivity : AppCompatActivity() {
                     }
             }
         } catch (e: Exception) {
-            // Jika QR Code berisi teks biasa (bukan format JSON reservasi)
             binding.tvScanKode.text = "Hasil Scan QR"
             binding.tvScanHeaderStatus.text = "QR Code Terbaca"
             binding.tvScanDetailLengkap.text = rawContent

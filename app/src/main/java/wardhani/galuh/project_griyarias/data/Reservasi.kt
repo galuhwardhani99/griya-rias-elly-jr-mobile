@@ -16,13 +16,27 @@ data class Reservasi(
     val lokasi: String? = null,
     val catatan: String? = null,
     val statusReservasi: String? = null,
+    val statusPembayaran: String? = null,
     val buktiTransfer: String? = null,
     val userId: String? = null,
     val emailClient: String? = null,
     val createdAt: Long? = null,
     val qrGenerated: Boolean = false,
-    val qrPayload: String? = null
+    val qrPayload: String? = null,
+    val sudahDiulas: Boolean = false,
+    val ratingUlasan: Float = 0f,
+    val komentarUlasan: String? = null,
+    val fotoUlasanUrl: String? = null
 ) {
+    fun isSudahBayar(): Boolean {
+        val statusRes = (statusReservasi ?: "").trim().lowercase()
+        val statusPay = (statusPembayaran ?: "").trim().lowercase()
+        return statusRes in setOf("diterima", "disetujui", "lunas", "selesai", "dibayar", "success") ||
+                statusPay in setOf("lunas", "paid", "settlement", "success", "dibayar") ||
+                !buktiTransfer.isNullOrBlank() ||
+                qrGenerated
+    }
+
     companion object {
         fun fromDocument(doc: DocumentSnapshot): Reservasi {
             val createdMillis = (doc.get("created_at") as? Number)?.toLong()
@@ -43,12 +57,17 @@ data class Reservasi(
                 lokasi = doc.getString("lokasi"),
                 catatan = doc.getString("catatan"),
                 statusReservasi = doc.getString("status_reservasi") ?: "Pending",
+                statusPembayaran = doc.getString("status_pembayaran"),
                 buktiTransfer = doc.getString("bukti_transfer"),
                 userId = doc.getString("user_id"),
                 emailClient = doc.getString("email_client"),
                 createdAt = createdMillis,
                 qrGenerated = doc.getBoolean("qr_generated") ?: false,
-                qrPayload = doc.getString("qr_payload")
+                qrPayload = doc.getString("qr_payload"),
+                sudahDiulas = doc.getBoolean("sudah_diulas") ?: false,
+                ratingUlasan = (doc.get("rating_ulasan") as? Number)?.toFloat() ?: 0f,
+                komentarUlasan = doc.getString("komentar_ulasan"),
+                fotoUlasanUrl = doc.getString("foto_ulasan_url")
             )
         }
     }

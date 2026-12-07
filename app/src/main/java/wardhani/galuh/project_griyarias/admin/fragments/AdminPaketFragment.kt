@@ -12,12 +12,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
-
-import wardhani.galuh.project_griyarias.admin.PaketViewModel
 import wardhani.galuh.project_griyarias.admin.PaketAdapter
+import wardhani.galuh.project_griyarias.admin.PaketViewModel
 import wardhani.galuh.project_griyarias.data.Paket
-import wardhani.galuh.project_griyarias.databinding.FragmentAdminPaketBinding
 import wardhani.galuh.project_griyarias.databinding.DialogFormPaketBinding
+import wardhani.galuh.project_griyarias.databinding.FragmentAdminPaketBinding
 
 class AdminPaketFragment : Fragment() {
 
@@ -82,7 +81,6 @@ class AdminPaketFragment : Fragment() {
     private fun showFormDialog(paket: Paket?) {
         val form = DialogFormPaketBinding.inflate(layoutInflater)
 
-        // 1. Array opsi Kategori Paket
         val listKategori = arrayOf(
             "Pilih Kategori",
             "Rias Pengantin",
@@ -92,7 +90,6 @@ class AdminPaketFragment : Fragment() {
             "Dekorasi & Makeup"
         )
 
-        // 2. Buat Adapter untuk Spinner
         val spinnerAdapter = ArrayAdapter(
             requireContext(),
             android.R.layout.simple_spinner_dropdown_item,
@@ -100,7 +97,6 @@ class AdminPaketFragment : Fragment() {
         )
         form.spinnerKategori.adapter = spinnerAdapter
 
-        // 3. Jika mode Edit: Set opsi Spinner sesuai kategori paket yang di-edit
         paket?.let {
             form.etNamaPaket.setText(it.namaPaket)
             form.etHarga.setText(it.harga.toString())

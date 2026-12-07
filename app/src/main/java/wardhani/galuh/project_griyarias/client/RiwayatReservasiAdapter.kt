@@ -3,11 +3,13 @@ package wardhani.galuh.project_griyarias.client
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -22,7 +24,24 @@ class RiwayatReservasiAdapter(
 ) : RecyclerView.Adapter<RiwayatReservasiAdapter.ViewHolder>() {
 
     inner class ViewHolder(val binding: ItemRiwayatReservasiBinding) :
-        RecyclerView.ViewHolder(binding.root)
+        RecyclerView.ViewHolder(binding.root) {
+        val btnBeriUlasan: Button = Button(binding.root.context).apply {
+            textSize = 13f
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = 16
+            }
+        }
+
+        init {
+            val parentLayout = binding.btnUnduhQrClient.parent as? ViewGroup
+            parentLayout?.addView(btnBeriUlasan)
+        }
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemRiwayatReservasiBinding.inflate(
@@ -51,7 +70,7 @@ class RiwayatReservasiAdapter(
             tvStatusReservasi.text = status
 
             when (status.lowercase()) {
-                "diterima", "disetujui", "success" ->
+                "diterima", "disetujui", "lunas", "selesai", "success" ->
                     tvStatusReservasi.setBackgroundColor(Color.parseColor("#4CAF50"))
                 "ditolak", "failed" ->
                     tvStatusReservasi.setBackgroundColor(Color.parseColor("#F44336"))
@@ -68,6 +87,36 @@ class RiwayatReservasiAdapter(
             } else {
                 tvInfoQrClient.visibility = View.VISIBLE
                 btnUnduhQrClient.visibility = View.GONE
+            }
+
+            // Tombol Ulasan muncul setelah klien melakukan pembayaran
+            if (item.isSudahBayar()) {
+                holder.btnBeriUlasan.visibility = View.VISIBLE
+                if (item.sudahDiulas) {
+                    holder.btnBeriUlasan.text = "★ Sudah Diulas (${item.ratingUlasan}/5) • Edit Ulasan"
+                    holder.btnBeriUlasan.backgroundTintList =
+                        ColorStateList.valueOf(Color.parseColor("#2E7D32"))
+                } else {
+                    holder.btnBeriUlasan.text = "★ Beri Ulasan & Foto (Kamera / OpenCV)"
+                    holder.btnBeriUlasan.backgroundTintList =
+                        ColorStateList.valueOf(Color.parseColor("#C59B27"))
+                }
+
+                holder.btnBeriUlasan.setOnClickListener {
+                    val context = holder.itemView.context
+                    val intent = Intent(context, UlasanReservasiActivity::class.java).apply {
+                        putExtra("EXTRA_DOC_ID", item.documentId)
+                        putExtra("EXTRA_PAKET_LAYANAN", item.paketLayanan ?: "Layanan Rias")
+                        putExtra("EXTRA_TANGGAL_ACARA", item.tanggalAcara ?: "-")
+                        putExtra("EXTRA_NAMA_CLIENT", item.namaClient ?: "Client")
+                        putExtra("EXTRA_RATING", item.ratingUlasan)
+                        putExtra("EXTRA_KOMENTAR", item.komentarUlasan ?: "")
+                        putExtra("EXTRA_FOTO_URL", item.fotoUlasanUrl ?: "")
+                    }
+                    context.startActivity(intent)
+                }
+            } else {
+                holder.btnBeriUlasan.visibility = View.GONE
             }
         }
     }

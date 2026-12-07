@@ -25,7 +25,6 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
-        // Memberi ruang aman agar layout tidak menembus status bar atas & navbar bawah
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -45,7 +44,6 @@ class LoginActivity : AppCompatActivity() {
         val btnFaceLogin = findViewById<Button>(R.id.btnFaceLogin)
         val tvToRegister = findViewById<TextView>(R.id.tvToRegister)
 
-        // Tombol Pindah ke Halaman Deteksi Wajah (CameraX + TFLite)
         btnFaceLogin.setOnClickListener {
             startActivity(Intent(this, FaceLoginActivity::class.java))
         }
@@ -71,15 +69,12 @@ class LoginActivity : AppCompatActivity() {
                         val userId = user?.uid
 
                         if (user != null && userId != null) {
-
                             db.collection("users").document(userId).get()
                                 .addOnSuccessListener { document ->
                                     val role = document.getString("role") ?: "client"
 
                                     if (role.equals("admin", ignoreCase = true)) {
-                                        // 1. Simpan sesi Admin untuk login wajah berikutnya
                                         saveFaceAuthSession(email, pass, role)
-
                                         Toast.makeText(this, "Login Admin Berhasil", Toast.LENGTH_SHORT).show()
                                         startActivity(Intent(this, AdminDashboardActivity::class.java))
                                         finish()
@@ -87,9 +82,6 @@ class LoginActivity : AppCompatActivity() {
                                         user.reload().addOnCompleteListener { reloadTask ->
                                             if (reloadTask.isSuccessful) {
                                                 if (user.isEmailVerified) {
-                                                    // 2. Simpan sesi Client yang sudah verifikasi Gmail
-                                                    saveFaceAuthSession(email, pass, role)
-
                                                     Toast.makeText(this, "Login Berhasil", Toast.LENGTH_SHORT).show()
                                                     startActivity(Intent(this, ClientDashboardActivity::class.java))
                                                     finish()
