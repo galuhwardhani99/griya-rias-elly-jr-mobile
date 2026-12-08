@@ -16,297 +16,380 @@
         app:title="Info Aplikasi"
         app:titleTextColor="#FFFFFF" />
 
-    <ScrollView
-        android:id="@+id/scrollViewInfo"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_height="match_parent">
 
-        <LinearLayout
+        <ScrollView
+            android:id="@+id/scrollViewInfo"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="18dp">
+            android:layout_height="match_parent"
+            android:fillViewport="true">
 
-            <!-- Kartu Profil Aplikasi -->
-            <androidx.cardview.widget.CardView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp">
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="18dp">
 
-                <LinearLayout
+                <!-- Kartu Profil Aplikasi -->
+                <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:padding="22dp">
+                    app:cardBackgroundColor="#FFFFFF"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="3dp">
 
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="116dp"
-                        android:layout_height="116dp"
-                        app:cardBackgroundColor="#FAF3E8"
-                        app:cardCornerRadius="58dp"
-                        app:cardElevation="2dp">
-
-                        <ImageView
-                            android:id="@+id/ivLogoInfo"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:contentDescription="Logo Griya Wedding"
-                            android:padding="10dp"
-                            android:src="@drawable/ic_launcher_foreground" />
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="Griya Rias ELLY JR"
-                        android:textColor="#3E2723"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:gravity="center"
-                        android:text="Tata Rias Pengantin • Wedding &amp; Event Organizer"
-                        android:textColor="#6D4C41"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="#EFEBE9"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="4dp"
-                        android:text="Versi 1.0.0"
-                        android:textColor="#5D4037"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:gravity="center"
-                        android:text="(Tekan lama logo di atas untuk membuka menu pilihan)"
-                        android:textColor="#8D6E63"
-                        android:textSize="12sp"
-                        android:textStyle="italic" />
-
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- Panel OpenStreetMaps Lanjut (Muncul saat memilih 'Maps Griya Wedding') -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cvMap"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:visibility="gone"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Navigasi &amp; Peta OpenStreetMaps"
-                        android:textColor="#3E2723"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <!-- Baris 1: Chip Refresh GPS & Koordinat Posisiku -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:padding="22dp">
 
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:checkable="true"
-                            android:text="Refresh"
-                            android:textColor="#3E2723"
-                            app:checkedIconVisible="true"
-                            app:chipBackgroundColor="#EFEBE9"
-                            app:chipIconVisible="true" />
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="116dp"
+                            android:layout_height="116dp"
+                            app:cardBackgroundColor="#FAF3E8"
+                            app:cardCornerRadius="58dp"
+                            app:cardElevation="2dp">
+
+                            <ImageView
+                                android:id="@+id/ivLogoInfo"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:contentDescription="Logo Griya Wedding"
+                                android:padding="10dp"
+                                android:src="@drawable/ic_launcher_foreground" />
+                        </androidx.cardview.widget.CardView>
 
                         <TextView
-                            android:id="@+id/txPosisiku"
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:background="#FFF9C4"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="6dp"
-                            android:text="Mendeteksi lokasi GPS..."
-                            android:textAlignment="center"
+                            android:layout_marginTop="14dp"
+                            android:text="Griya Rias ELLY JR"
                             android:textColor="#3E2723"
-                            android:textSize="12sp"
+                            android:textSize="22sp"
                             android:textStyle="bold" />
-                    </LinearLayout>
 
-                    <!-- Baris 2: Input Pencarian Tujuan & Tombol Cari -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <EditText
-                            android:id="@+id/edTujuan"
-                            android:layout_width="0dp"
-                            android:layout_height="44dp"
-                            android:layout_weight="1"
-                            android:background="@android:drawable/edit_text"
-                            android:hint="Lokasi Tujuan"
-                            android:inputType="text"
-                            android:paddingHorizontal="10dp"
-                            android:textSize="14sp" />
-
-                        <Button
-                            android:id="@+id/btnCari"
-                            android:layout_width="wrap_content"
-                            android:layout_height="44dp"
-                            android:layout_marginStart="8dp"
-                            android:backgroundTint="#3E2723"
-                            android:text="Cari"
-                            android:textColor="#FFFFFF" />
-                    </LinearLayout>
-
-                    <!-- Tombol Cepat Rute ke Griya Rias Elly Jr -->
-                    <Button
-                        android:id="@+id/btnRuteGriyaRias"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="6dp"
-                        android:backgroundTint="@color/gold"
-                        android:text="Tampilkan Rute ke Griya Rias Elly Jr"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <!-- Info Koordinat Tujuan -->
-                    <TextView
-                        android:id="@+id/txTujuan"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="#E0F7FA"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="6dp"
-                        android:text="Tujuan: Griya Rias Elly Jr (-7.8142841, 112.0432846)"
-                        android:textColor="#006064"
-                        android:textSize="12sp" />
-
-                    <!-- Info Jarak & Durasi Tempuh -->
-                    <TextView
-                        android:id="@+id/txInfo"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:background="#DCEDC8"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="6dp"
-                        android:text="Info rute: Pilih tujuan atau klik rute ke Griya Rias"
-                        android:textColor="#33691E"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <!-- Container MapView + 3 FloatingActionButton (Polyline, Polygon, Delete) -->
-                    <androidx.constraintlayout.widget.ConstraintLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="360dp"
-                        android:layout_marginTop="10dp">
-
-                        <org.osmdroid.views.MapView
-                            android:id="@+id/map"
-                            android:layout_width="0dp"
-                            android:layout_height="0dp"
-                            app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-                        <com.google.android.material.floatingactionbutton.FloatingActionButton
-                            android:id="@+id/fabPolyline"
+                        <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:layout_marginEnd="10dp"
-                            android:clickable="true"
-                            android:contentDescription="Gambar Polyline"
-                            android:focusable="true"
-                            app:backgroundTint="#BBDEFB"
-                            app:fabSize="mini"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toTopOf="parent"
-                            app:srcCompat="@android:drawable/ic_menu_share" />
+                            android:layout_marginTop="4dp"
+                            android:gravity="center"
+                            android:text="Tata Rias Pengantin • Wedding &amp; Event Organizer"
+                            android:textColor="#6D4C41"
+                            android:textSize="13sp" />
 
-                        <com.google.android.material.floatingactionbutton.FloatingActionButton
-                            android:id="@+id/fabPolygon"
+                        <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:clickable="true"
-                            android:contentDescription="Gambar Polygon"
-                            android:focusable="true"
-                            app:backgroundTint="#BBDEFB"
-                            app:fabSize="mini"
-                            app:layout_constraintEnd_toEndOf="@+id/fabPolyline"
-                            app:layout_constraintStart_toStartOf="@+id/fabPolyline"
-                            app:layout_constraintTop_toBottomOf="@+id/fabPolyline"
-                            app:srcCompat="@android:drawable/ic_menu_crop" />
+                            android:background="#EFEBE9"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="4dp"
+                            android:text="Versi 1.0.0"
+                            android:textColor="#5D4037"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
 
-                        <com.google.android.material.floatingactionbutton.FloatingActionButton
-                            android:id="@+id/fabDelete"
+                        <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="14dp"
-                            android:clickable="true"
-                            android:contentDescription="Hapus Overlay"
-                            android:focusable="true"
-                            app:backgroundTint="#F8BBD0"
-                            app:fabSize="mini"
-                            app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintEnd_toEndOf="@+id/fabPolygon"
-                            app:layout_constraintStart_toStartOf="@+id/fabPolygon"
-                            app:srcCompat="@android:drawable/ic_menu_delete" />
+                            android:layout_marginTop="12dp"
+                            android:gravity="center"
+                            android:text="(Tekan lama logo di atas untuk membuka menu pilihan)"
+                            android:textColor="#8D6E63"
+                            android:textSize="12sp"
+                            android:textStyle="italic" />
 
-                    </androidx.constraintlayout.widget.ConstraintLayout>
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
 
-                    <TextView
-                        android:id="@+id/tvMapLabel"
+                <!-- Panel Tentang Griya Wedding (Muncul saat memilih 'Tentang Griya Wedding') -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/cvTentang"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="#FFFFFF"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="4dp">
+
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:gravity="center"
-                        android:text="Lokasi Griya Rias Elly Jr\nDoko, Kec. Ngasem, Kab. Kediri"
-                        android:textColor="#3E2723"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:padding="18dp">
 
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Tentang Griya Rias Elly Jr."
+                            android:textColor="#3E2723"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
 
-        </LinearLayout>
-    </ScrollView>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Melayani tata rias pengantin, sewa busana, dekorasi pernikahan, dan paket wedding organizer profesional di Kediri dan sekitarnya. Kunjungi media sosial resmi kami di bawah ini:"
+                            android:textColor="#5D4037"
+                            android:textSize="13sp" />
+
+                        <!-- Tombol Instagram dengan Logo -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnInstagram"
+                            android:layout_width="240dp"
+                            android:layout_height="52dp"
+                            android:layout_marginTop="16dp"
+                            android:backgroundTint="#C13584"
+                            android:text="Instagram"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="26dp"
+                            app:icon="@drawable/ic_instagram"
+                            app:iconGravity="textStart"
+                            app:iconPadding="10dp"
+                            app:iconSize="24dp"
+                            app:iconTint="@null" />
+
+                        <!-- Tombol TikTok dengan Logo -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnTiktok"
+                            android:layout_width="240dp"
+                            android:layout_height="52dp"
+                            android:layout_marginTop="10dp"
+                            android:backgroundTint="#1E1E1E"
+                            android:text="TikTok"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="26dp"
+                            app:icon="@drawable/ic_tiktok"
+                            app:iconGravity="textStart"
+                            app:iconPadding="10dp"
+                            app:iconSize="24dp"
+                            app:iconTint="@null" />
+
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Panel OpenStreetMaps Lanjut (Muncul saat memilih 'Maps Griya Wedding') -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/cvMap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="#FFFFFF"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="4dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Navigasi &amp; Peta OpenStreetMaps"
+                            android:textColor="#3E2723"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/chip"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:checkable="true"
+                                android:text="Refresh"
+                                android:textColor="#3E2723"
+                                app:checkedIconVisible="true"
+                                app:chipBackgroundColor="#EFEBE9"
+                                app:chipIconVisible="true" />
+
+                            <TextView
+                                android:id="@+id/txPosisiku"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:layout_weight="1"
+                                android:background="#FFF9C4"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="6dp"
+                                android:text="Mendeteksi lokasi GPS..."
+                                android:textAlignment="center"
+                                android:textColor="#3E2723"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/edTujuan"
+                                android:layout_width="0dp"
+                                android:layout_height="44dp"
+                                android:layout_weight="1"
+                                android:background="@android:drawable/edit_text"
+                                android:hint="Lokasi Tujuan"
+                                android:inputType="text"
+                                android:paddingHorizontal="10dp"
+                                android:textSize="14sp" />
+
+                            <Button
+                                android:id="@+id/btnCari"
+                                android:layout_width="wrap_content"
+                                android:layout_height="44dp"
+                                android:layout_marginStart="8dp"
+                                android:backgroundTint="#3E2723"
+                                android:text="Cari"
+                                android:textColor="#FFFFFF" />
+                        </LinearLayout>
+
+                        <Button
+                            android:id="@+id/btnRuteGriyaRias"
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:layout_marginTop="6dp"
+                            android:backgroundTint="@color/gold"
+                            android:text="Tampilkan Rute ke Griya Rias Elly Jr"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/txTujuan"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:background="#E0F7FA"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="6dp"
+                            android:text="Tujuan: Griya Rias Elly Jr (-7.8142841, 112.0432846)"
+                            android:textColor="#006064"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/txInfo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:background="#DCEDC8"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="6dp"
+                            android:text="Info rute: Pilih tujuan atau klik rute ke Griya Rias"
+                            android:textColor="#33691E"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <androidx.constraintlayout.widget.ConstraintLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="360dp"
+                            android:layout_marginTop="10dp">
+
+                            <org.osmdroid.views.MapView
+                                android:id="@+id/map"
+                                android:layout_width="0dp"
+                                android:layout_height="0dp"
+                                app:layout_constraintBottom_toBottomOf="parent"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                                android:id="@+id/fabPolyline"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:layout_marginEnd="10dp"
+                                android:clickable="true"
+                                android:contentDescription="Gambar Polyline"
+                                android:focusable="true"
+                                app:backgroundTint="#BBDEFB"
+                                app:fabSize="mini"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintTop_toTopOf="parent"
+                                app:srcCompat="@android:drawable/ic_menu_share" />
+
+                            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                                android:id="@+id/fabPolygon"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:clickable="true"
+                                android:contentDescription="Gambar Polygon"
+                                android:focusable="true"
+                                app:backgroundTint="#BBDEFB"
+                                app:fabSize="mini"
+                                app:layout_constraintEnd_toEndOf="@+id/fabPolyline"
+                                app:layout_constraintStart_toStartOf="@+id/fabPolyline"
+                                app:layout_constraintTop_toBottomOf="@+id/fabPolyline"
+                                app:srcCompat="@android:drawable/ic_menu_crop" />
+
+                            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                                android:id="@+id/fabDelete"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="14dp"
+                                android:clickable="true"
+                                android:contentDescription="Hapus Overlay"
+                                android:focusable="true"
+                                app:backgroundTint="#F8BBD0"
+                                app:fabSize="mini"
+                                app:layout_constraintBottom_toBottomOf="parent"
+                                app:layout_constraintEnd_toEndOf="@+id/fabPolygon"
+                                app:layout_constraintStart_toStartOf="@+id/fabPolygon"
+                                app:srcCompat="@android:drawable/ic_menu_delete" />
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
+
+                        <TextView
+                            android:id="@+id/tvMapLabel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center"
+                            android:text="Lokasi Griya Rias Elly Jr\nDoko, Kec. Ngasem, Kab. Kediri"
+                            android:textColor="#3E2723"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Wadah WebView untuk Instagram & TikTok -->
+        <FrameLayout
+            android:id="@+id/frameLayoutWebView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#FFFFFF"
+            android:visibility="gone" />
+
+    </FrameLayout>
 </LinearLayout>

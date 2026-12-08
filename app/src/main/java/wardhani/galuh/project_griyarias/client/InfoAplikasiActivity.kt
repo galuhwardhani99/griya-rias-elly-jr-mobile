@@ -14,6 +14,7 @@ import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -35,6 +36,7 @@ import org.osmdroid.views.overlay.compass.CompassOverlay
 import org.osmdroid.views.overlay.compass.InternalCompassOrientationProvider
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
+import wardhani.galuh.project_griyarias.FragmentWebView
 import wardhani.galuh.project_griyarias.R
 import wardhani.galuh.project_griyarias.databinding.ActivityInfoAplikasiBinding
 import java.util.Locale
@@ -43,6 +45,7 @@ class InfoAplikasiActivity : AppCompatActivity(), View.OnClickListener {
 
     private lateinit var b: ActivityInfoAplikasiBinding
     private lateinit var map: MapView
+    private val fragmentWebView = FragmentWebView()
 
     private val arrayFxdOverlay = ArrayList<Overlay>()
     private val arrayOverlay = ArrayList<Overlay>()
@@ -66,7 +69,13 @@ class InfoAplikasiActivity : AppCompatActivity(), View.OnClickListener {
         setContentView(b.root)
 
         setSupportActionBar(b.toolbarInfo)
-        b.toolbarInfo.setNavigationOnClickListener { finish() }
+        b.toolbarInfo.setNavigationOnClickListener {
+            if (b.frameLayoutWebView.isVisible) {
+                b.frameLayoutWebView.visibility = View.GONE
+            } else {
+                finish()
+            }
+        }
 
         map = b.map
         setupMap()
@@ -79,7 +88,11 @@ class InfoAplikasiActivity : AppCompatActivity(), View.OnClickListener {
         b.fabPolygon.setOnClickListener(this)
         b.fabDelete.setOnClickListener(this)
 
-        // PopupMenu pada tekan lama logo tetap dipertahankan
+        // Listener tombol Instagram & TikTok (membuka WebView)
+        b.btnInstagram.setOnClickListener(this)
+        b.btnTiktok.setOnClickListener(this)
+
+        // PopupMenu pada tekan lama logo tetap 2 pilihan
         b.ivLogoInfo.setOnLongClickListener { view ->
             showLogoOptions(view)
             true
@@ -373,7 +386,7 @@ class InfoAplikasiActivity : AppCompatActivity(), View.OnClickListener {
         popup.setOnMenuItemClickListener { item ->
             when (item.title) {
                 "Tentang Griya Wedding" -> {
-                    startActivity(Intent(this, TentangActivity::class.java))
+                    tampilkanTentang()
                     true
                 }
                 "Maps Griya Wedding" -> {
@@ -386,7 +399,16 @@ class InfoAplikasiActivity : AppCompatActivity(), View.OnClickListener {
         popup.show()
     }
 
+    private fun tampilkanTentang() {
+        b.cvMap.visibility = View.GONE
+        b.cvTentang.visibility = View.VISIBLE
+        b.scrollViewInfo.post {
+            b.scrollViewInfo.smoothScrollTo(0, b.cvTentang.top)
+        }
+    }
+
     private fun tampilkanPetaOsm() {
+        b.cvTentang.visibility = View.GONE
         b.cvMap.visibility = View.VISIBLE
         b.tvMapLabel.visibility = View.VISIBLE
         startAirLocation()
@@ -397,8 +419,30 @@ class InfoAplikasiActivity : AppCompatActivity(), View.OnClickListener {
         }
     }
 
+    private fun openWebView(url: String) {
+        FragmentWebView.url = url
+        b.frameLayoutWebView.visibility = View.GONE
+
+        val ft = supportFragmentManager.beginTransaction()
+        if (fragmentWebView.isAdded) {
+            ft.remove(fragmentWebView).commitNow()
+        }
+
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.frameLayoutWebView, fragmentWebView)
+            .commit()
+
+        b.frameLayoutWebView.visibility = View.VISIBLE
+    }
+
     override fun onClick(v: View?) {
         when (v?.id) {
+            R.id.btnInstagram -> {
+                openWebView("https://www.instagram.com/elly_rudiana")
+            }
+            R.id.btnTiktok -> {
+                openWebView("https://www.tiktok.com/@elly_rudiana")
+            }
             R.id.chip -> {
                 updateLokasiSekaliSaja = updateLokasiSekaliSaja.not()
                 startAirLocation()
@@ -441,6 +485,20 @@ class InfoAplikasiActivity : AppCompatActivity(), View.OnClickListener {
                 b.txInfo.text = "Overlay dihapus"
                 map.invalidate()
             }
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (b.frameLayoutWebView.isVisible) {
+            if (fragmentWebView.b.webV.canGoBack()) {
+                fragmentWebView.b.webV.goBack()
+            } else {
+                b.frameLayoutWebView.visibility = View.GONE
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
         }
     }
 

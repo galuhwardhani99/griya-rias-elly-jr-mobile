@@ -132,6 +132,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".client.TentangActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".client.KatalogPaketActivity"
             android:exported="false" />
 
