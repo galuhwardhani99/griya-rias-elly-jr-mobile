@@ -4,28 +4,28 @@
     <group android:checkableBehavior="single">
         <item
             android:id="@+id/nav_jadwal"
-            android:icon="@android:drawable/ic_menu_my_calendar"
+            android:icon="@drawable/ic_event"
             android:title="Lihat Jadwal" />
 
         <item
             android:id="@+id/nav_katalog"
-            android:icon="@android:drawable/ic_menu_gallery"
+            android:icon="@drawable/ic_catalog"
             android:title="Katalog Paket" />
 
         <item
             android:id="@+id/nav_reservasi"
-            android:icon="@android:drawable/ic_menu_agenda"
+            android:icon="@drawable/ic_schedule"
             android:title="Reservasi Saya" />
 
         <!-- TAMBAHKAN ITEM PEMBAYARAN QRIS DI SINI -->
         <item
             android:id="@+id/nav_scan_qris"
-            android:icon="@android:drawable/ic_menu_camera"
+            android:icon="@drawable/ic_payment_qr"
             android:title="Pembayaran QRIS" />
 
         <item
             android:id="@+id/nav_profil"
-            android:icon="@android:drawable/ic_menu_myplaces"
+            android:icon="@drawable/ic_profile"
             android:title="Profil" />
     </group>
 
@@ -33,17 +33,17 @@
         <menu>
             <item
                 android:id="@+id/nav_mode_tema"
-                android:icon="@android:drawable/ic_menu_day"
+                android:icon="@drawable/ic_dark_mode"
                 android:title="Mode Gelap" />
 
             <item
                 android:id="@+id/nav_info_aplikasi"
-                android:icon="@android:drawable/ic_menu_info_details"
+                android:icon="@drawable/ic_info"
                 android:title="Info Aplikasi" />
 
             <item
                 android:id="@+id/nav_logout"
-                android:icon="@android:drawable/ic_lock_power_off"
+                android:icon="@drawable/ic_logout"
                 android:title="Keluar (Logout)" />
         </menu>
     </item>

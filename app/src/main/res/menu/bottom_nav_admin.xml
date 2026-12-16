@@ -2,22 +2,22 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_overview"
-        android:icon="@android:drawable/ic_menu_sort_by_size"
+        android:icon="@drawable/ic_home"
         android:title="Overview" />
     <item
         android:id="@+id/nav_paket"
-        android:icon="@android:drawable/ic_menu_agenda"
+        android:icon="@drawable/ic_event"
         android:title="Layanan" />
     <item
         android:id="@+id/nav_galeri"
-        android:icon="@android:drawable/ic_menu_gallery"
+        android:icon="@drawable/ic_gallery"
         android:title="Galeri" />
     <item
         android:id="@+id/nav_jadwal"
-        android:icon="@android:drawable/ic_menu_today"
+        android:icon="@drawable/ic_schedule"
         android:title="Jadwal" />
     <item
         android:id="@+id/nav_jenis"
-        android:icon="@android:drawable/btn_star_big_on"
+        android:icon="@drawable/ic_rate"
         android:title="Ulasan" />
 </menu>

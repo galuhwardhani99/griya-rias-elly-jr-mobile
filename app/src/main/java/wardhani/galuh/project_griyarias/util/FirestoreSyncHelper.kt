@@ -7,8 +7,6 @@ import kotlin.coroutines.suspendCoroutine
 
 object FirestoreSyncHelper {
     val db: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
-
-    // Mengubah callback Firebase menjadi fungsi suspend yang rapi (Modul III Bab 12.2)
     suspend fun backupPaketToCloud(
         idPaket: String,
         namaPaket: String,

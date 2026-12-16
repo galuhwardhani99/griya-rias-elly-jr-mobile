@@ -13,7 +13,7 @@ object RetrofitClient {
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
                 .addHeader("Accept", "application/json")
-                .addHeader("ngrok-skip-browser-warning", "true")
+                .addHeader("rngrok-skip-browser-warning", "true")
                 .build()
             chain.proceed(request)
         }

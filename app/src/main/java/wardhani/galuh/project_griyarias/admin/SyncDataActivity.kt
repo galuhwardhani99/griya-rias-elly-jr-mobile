@@ -115,7 +115,6 @@ class SyncDataActivity : AppCompatActivity() {
             for (paket in daftarPaket) {
                 if (cancelProcess) break
                 delay(300L) // Jeda visual agar pergerakan ProgressBar terlihat jelas saat demo
-
                 launch(Dispatchers.IO) {
                     val idStr = (paket.id ?: System.currentTimeMillis()).toString()
                     val nama = paket.namaPaket
