@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.firebase.firestore.FirebaseFirestore
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -27,6 +29,12 @@ class ScanQrReservasiActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityScanQrReservasiBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
 
         setSupportActionBar(binding.toolbarScanQr)
         binding.toolbarScanQr.setNavigationOnClickListener { finish() }
@@ -59,6 +67,7 @@ class ScanQrReservasiActivity : AppCompatActivity() {
             val kode = json.optString("kode_reservasi", "-")
             val nama = json.optString("nama_client", "-")
             val hp = json.optString("nomor_hp", "-")
+            val kategori = json.optString("kategori_paket", "-")
             val paket = json.optString("paket_layanan", "-")
             val sesi = json.optString("sesi_waktu", "-")
             val tanggal = json.optString("tanggal_acara", "-")
@@ -69,24 +78,45 @@ class ScanQrReservasiActivity : AppCompatActivity() {
 
             binding.tvScanKode.text = "Kode Reservasi: $kode"
             binding.tvScanHeaderStatus.text = "QR Code Valid • Status: $statusQr"
-            binding.tvScanDetailLengkap.text = buildString {
-                appendLine("Nama Pemesan : $nama")
-                appendLine("Nomor HP     : $hp")
-                appendLine("Paket        : $paket")
-                appendLine("Sesi Waktu   : $sesi")
-                appendLine("Tanggal      : $tanggal")
-                appendLine("Jam Mulai    : $jam WIB")
-                appendLine("Lokasi       : $lokasi")
-                appendLine("Catatan      : $catatan")
-            }
+            tampilkanDetailText(nama, hp, kategori, paket, sesi, tanggal, jam, lokasi, catatan)
 
             if (docId.isNotBlank()) {
                 db.collection("reservasi").document(docId).get()
                     .addOnSuccessListener { doc ->
                         if (doc.exists()) {
                             val statusLive = doc.getString("status_reservasi") ?: statusQr
+                            val kategoriLive = doc.getString("kategori_paket")
+                                ?.takeIf { it.isNotBlank() } ?: kategori
+                            val namaLive = doc.getString("nama_client")
+                                ?.takeIf { it.isNotBlank() } ?: nama
+                            val hpLive = doc.getString("nomor_hp")
+                                ?.takeIf { it.isNotBlank() } ?: hp
+                            val paketLive = doc.getString("paket_layanan")
+                                ?.takeIf { it.isNotBlank() } ?: paket
+                            val sesiLive = doc.getString("sesi_waktu")
+                                ?.takeIf { it.isNotBlank() } ?: sesi
+                            val tanggalLive = doc.getString("tanggal_acara")
+                                ?.takeIf { it.isNotBlank() } ?: tanggal
+                            val jamLive = doc.getString("jam_mulai")
+                                ?.takeIf { it.isNotBlank() } ?: jam
+                            val lokasiLive = doc.getString("lokasi")
+                                ?.takeIf { it.isNotBlank() } ?: lokasi
+                            val catatanLive = doc.getString("catatan")
+                                ?.takeIf { it.isNotBlank() } ?: catatan
+
                             binding.tvScanHeaderStatus.text =
                                 "Terverifikasi Database • Status: $statusLive"
+                            tampilkanDetailText(
+                                namaLive,
+                                hpLive,
+                                kategoriLive,
+                                paketLive,
+                                sesiLive,
+                                tanggalLive,
+                                jamLive,
+                                lokasiLive,
+                                catatanLive
+                            )
                         }
                     }
             }
@@ -94,6 +124,30 @@ class ScanQrReservasiActivity : AppCompatActivity() {
             binding.tvScanKode.text = "Hasil Scan QR"
             binding.tvScanHeaderStatus.text = "QR Code Terbaca"
             binding.tvScanDetailLengkap.text = rawContent
+        }
+    }
+
+    private fun tampilkanDetailText(
+        nama: String,
+        hp: String,
+        kategori: String,
+        paket: String,
+        sesi: String,
+        tanggal: String,
+        jam: String,
+        lokasi: String,
+        catatan: String
+    ) {
+        binding.tvScanDetailLengkap.text = buildString {
+            appendLine("Nama Pemesan : $nama")
+            appendLine("Nomor HP     : $hp")
+            appendLine("Kategori     : $kategori")
+            appendLine("Paket        : $paket")
+            appendLine("Sesi Waktu   : $sesi")
+            appendLine("Tanggal      : $tanggal")
+            appendLine("Jam Mulai    : $jam WIB")
+            appendLine("Lokasi       : $lokasi")
+            appendLine("Catatan      : $catatan")
         }
     }
 }
