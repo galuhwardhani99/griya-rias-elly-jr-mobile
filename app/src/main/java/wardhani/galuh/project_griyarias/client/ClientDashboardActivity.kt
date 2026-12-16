@@ -5,6 +5,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.MenuItem
 import android.view.View
@@ -172,18 +174,20 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
 
     override fun onResume() {
         super.onResume()
-        val fiam = FirebaseInAppMessaging.getInstance()
-        fiam.setMessagesSuppressed(false)
-        fiam.triggerEvent(FIAM_EVENT)
+        if (auth.currentUser != null) {
+            // Jeda agar transisi activity selesai sebelum event dikirim
+            Handler(Looper.getMainLooper()).postDelayed({
+                if (!isFinishing && !isDestroyed && auth.currentUser != null) {
+                    val fiam = FirebaseInAppMessaging.getInstance()
+                    Log.d("FIAM_DEBUG", "trigger $FIAM_EVENT, suppressed=${fiam.areMessagesSuppressed()}")
+                    fiam.triggerEvent(FIAM_EVENT)
+                }
+            }, 800L)
+        }
 
         if (::paketDashboardAdapter.isInitialized && paketDashboardAdapter.itemCount == 0) {
             loadPaketUnggulanFromApi()
         }
-    }
-
-    override fun onPause() {
-        super.onPause()
-        FirebaseInAppMessaging.getInstance().setMessagesSuppressed(true)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -343,7 +347,6 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
     }
 
     private fun logoutClient() {
-        FirebaseInAppMessaging.getInstance().setMessagesSuppressed(true)
         auth.signOut()
         startActivity(Intent(this, LoginActivity::class.java))
         finish()
