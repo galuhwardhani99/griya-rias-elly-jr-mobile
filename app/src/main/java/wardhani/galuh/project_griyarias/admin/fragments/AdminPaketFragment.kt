@@ -17,6 +17,7 @@ import wardhani.galuh.project_griyarias.admin.PaketViewModel
 import wardhani.galuh.project_griyarias.data.Paket
 import wardhani.galuh.project_griyarias.databinding.DialogFormPaketBinding
 import wardhani.galuh.project_griyarias.databinding.FragmentAdminPaketBinding
+import wardhani.galuh.project_griyarias.util.AesEncryptionHelper
 
 class AdminPaketFragment : Fragment() {
 
@@ -97,10 +98,11 @@ class AdminPaketFragment : Fragment() {
         )
         form.spinnerKategori.adapter = spinnerAdapter
 
+        // Dekripsi deskripsi dari MySQL agar terbaca normal saat form Edit dibuka
         paket?.let {
             form.etNamaPaket.setText(it.namaPaket)
             form.etHarga.setText(it.harga.toString())
-            form.etDeskripsi.setText(it.deskripsi)
+            form.etDeskripsi.setText(AesEncryptionHelper.decryptFromMaster(it.deskripsi))
             if (it.status == "Nonaktif") form.rbNonaktif.isChecked = true else form.rbAktif.isChecked = true
 
             val indexKategori = listKategori.indexOf(it.kategori)
@@ -121,7 +123,7 @@ class AdminPaketFragment : Fragment() {
                 val nama = form.etNamaPaket.text.toString().trim()
                 val kategori = form.spinnerKategori.selectedItem.toString()
                 val harga = form.etHarga.text.toString().trim().toLongOrNull()
-                val deskripsi = form.etDeskripsi.text.toString().trim()
+                val deskripsiPlain = form.etDeskripsi.text.toString().trim()
                 val status = if (form.rbNonaktif.isChecked) "Nonaktif" else "Aktif"
                 var valid = true
 
@@ -133,7 +135,17 @@ class AdminPaketFragment : Fragment() {
                 if (harga == null) { form.tilHarga.error = "Wajib diisi"; valid = false } else form.tilHarga.error = null
                 if (!valid) return@setOnClickListener
 
-                viewModel.savePaket(Paket(paket?.id, nama, kategori, harga!!, deskripsi.ifBlank { null }, status))
+                // Enkripsi deskripsi paket dengan AES-CBC sebelum dikirim ke MySQL
+                val encryptedDeskripsi = AesEncryptionHelper.encryptForMaster(deskripsiPlain.ifBlank { null })
+                if (!encryptedDeskripsi.isNullOrBlank()) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Deskripsi paket dienkripsi AES-CBC ke MySQL",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+
+                viewModel.savePaket(Paket(paket?.id, nama, kategori, harga!!, encryptedDeskripsi, status))
                 dialog.dismiss()
             }
         }

@@ -1,6 +1,7 @@
 package wardhani.galuh.project_griyarias.data
 
 import com.google.gson.annotations.SerializedName
+import wardhani.galuh.project_griyarias.util.AesEncryptionHelper
 
 data class Paket(
     val id: Long? = null,
@@ -56,7 +57,8 @@ data class PaketListResponse(
             val safeKategori = (item.kategori ?: "").ifBlank {
                 Paket.mapIdToKategori(item.kategoriPaketId)
             }
-            item.copy(kategori = safeKategori)
+            val decryptedDeskripsi = AesEncryptionHelper.decryptFromMaster(item.deskripsi)
+            item.copy(kategori = safeKategori, deskripsi = decryptedDeskripsi)
         }
 }
 

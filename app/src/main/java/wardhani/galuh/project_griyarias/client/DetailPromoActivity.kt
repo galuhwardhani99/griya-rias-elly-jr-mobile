@@ -10,6 +10,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
 import wardhani.galuh.project_griyarias.R
 
@@ -23,17 +25,20 @@ class DetailPromoActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_detail_promo)
 
-        // 1. Inisialisasi View berdasarkan ID di activity_detail_promo.xml
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
         toolbarPromo = findViewById(R.id.toolbarPromo)
         tvJudulPromo = findViewById(R.id.tvJudulPromo)
         tvDeskripsiPromo = findViewById(R.id.tvDeskripsiPromo)
 
-        // 2. Setting Tombol Kembali pada Toolbar
         toolbarPromo.setNavigationOnClickListener {
             finish()
         }
 
-        // 3. Tangkap Data dari FCM dan Tampilkan
         prosesDataIntent(intent)
     }
 
@@ -51,15 +56,13 @@ class DetailPromoActivity : AppCompatActivity() {
         val imageUrl = bundle.getString("imageUrl") ?: ""
         val promoUntil = bundle.getString("promoUntil") ?: ""
 
-        // A. Tampilkan ke Halaman Detail (UI Utama activity_detail_promo.xml)
         tvJudulPromo.text = title
         tvDeskripsiPromo.text = if (promoUntil.isNotEmpty()) {
-            "$body\n\n📌 Berlaku sampai: $promoUntil"
+            "$body\n\nBerlaku sampai: $promoUntil"
         } else {
             body
         }
 
-        // B. Tampilkan Pop-up In-App Dialog Kustom Bergambar
         tampilkanInAppPromoDialog(title, body, imageUrl, promoUntil)
     }
 
@@ -78,7 +81,6 @@ class DetailPromoActivity : AppCompatActivity() {
         tvTitle.text = title
         tvBody.text = if (promoUntil.isNotEmpty()) "$body\n\nS&K: $promoUntil" else body
 
-        // Jika ada URL gambar dari payload FCM, tampilkan pakai Glide
         if (imageUrl.isNotEmpty()) {
             ivPromo.visibility = View.VISIBLE
             Glide.with(this)
@@ -94,8 +96,19 @@ class DetailPromoActivity : AppCompatActivity() {
             .create()
 
         btnKlaim.setOnClickListener {
-            Toast.makeText(this, "Promo Berhasil Diklaim!", Toast.LENGTH_SHORT).show()
+            getSharedPreferences("PROMO_PREFS", MODE_PRIVATE).edit()
+                .putString("CLAIMED_PROMO", title)
+                .apply()
+
+            Toast.makeText(
+                this,
+                "Promo \"$title\" diklaim! Silakan pilih paket layanan.",
+                Toast.LENGTH_LONG
+            ).show()
+
             dialog.dismiss()
+            startActivity(Intent(this, KatalogPaketActivity::class.java))
+            finish()
         }
 
         dialog.show()

@@ -7,7 +7,7 @@ import wardhani.galuh.project_griyarias.util.ThemeHelper
 class MyApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        FirebaseInAppMessaging.getInstance().setMessagesSuppressed(true)
+        FirebaseInAppMessaging.getInstance().setMessagesSuppressed(false)
         ThemeHelper.applySavedTheme(this)
     }
 }

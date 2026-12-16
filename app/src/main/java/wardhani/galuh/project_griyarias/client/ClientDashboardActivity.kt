@@ -215,6 +215,14 @@ class ClientDashboardActivity : AppCompatActivity(), NavigationView.OnNavigation
                 }
                 Log.d("FCM_TOKEN", msg)
             }
+
+        messaging.token.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                Log.d("FCM_TOKEN", "TOKEN: ${task.result}")
+            } else {
+                Log.e("FCM_TOKEN", "Gagal ambil token: ${task.exception?.message}")
+            }
+        }
     }
 
     private fun setupPaketRecyclerView() {

@@ -39,12 +39,29 @@ class FormReservasiActivity : AppCompatActivity() {
 
         binding.tvNamaPaketReservasi.text = "Paket: ${namaPaket.ifBlank { "-" }}"
 
+        terapkanPromoYangDiklaim()
         setupDatePicker()
         setupTimePicker()
         setupSpinnerSesi()
 
         binding.btnKirimReservasi.setOnClickListener {
             prosesReservasi()
+        }
+    }
+
+    private fun terapkanPromoYangDiklaim() {
+        val promoIntent = intent.getStringExtra("EXTRA_PROMO") ?: ""
+        val promoPrefs = getSharedPreferences("PROMO_PREFS", MODE_PRIVATE)
+            .getString("CLAIMED_PROMO", "") ?: ""
+
+        val activePromo = promoIntent.ifBlank { promoPrefs }
+        if (activePromo.isNotBlank()) {
+            binding.etCatatan.setText("Klaim Promo: $activePromo")
+            Toast.makeText(
+                this,
+                "Promo \"$activePromo\" otomatis diterapkan di catatan!",
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -156,6 +173,10 @@ class FormReservasiActivity : AppCompatActivity() {
         db.collection("reservasi")
             .add(firestoreData)
             .addOnSuccessListener { documentRef ->
+                getSharedPreferences("PROMO_PREFS", MODE_PRIVATE).edit()
+                    .remove("CLAIMED_PROMO")
+                    .apply()
+
                 binding.pbReservasi.visibility = View.GONE
                 binding.btnKirimReservasi.isEnabled = true
                 Toast.makeText(this, "Reservasi Berhasil!", Toast.LENGTH_SHORT).show()
